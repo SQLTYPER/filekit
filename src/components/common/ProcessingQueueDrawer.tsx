@@ -15,6 +15,7 @@ import { useAppState } from "@/stores/appStore";
 import { useNotifications } from "@/stores/notificationStore";
 import type { JobRecord } from "@/types/processing";
 import { formatDateTime } from "@/utils/format";
+import { SPRING_PANEL } from "@/utils/motion";
 
 export function ProcessingQueueDrawer({
   open,
@@ -73,13 +74,8 @@ export function ProcessingQueueDrawer({
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            style={{
-              backgroundColor: "var(--glass-bg)",
-              borderColor: "var(--glass-border)",
-              backdropFilter: "var(--glass-blur)",
-            }}
-            className="flex h-full w-full max-w-md flex-col border-l shadow-xl"
+            transition={SPRING_PANEL}
+            className="fk-glass-elevated flex h-full w-full max-w-md flex-col border-l"
           >
             <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3.5">
               <div className="flex items-center gap-2">
@@ -185,7 +181,7 @@ function JobCard({
         <div className="space-y-1">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-inset">
             <div
-              className="h-full rounded-full bg-accent transition-[width] duration-200"
+              className="fk-shimmer h-full rounded-full bg-accent transition-[width] duration-200"
               style={{ width: `${pct ?? 10}%` }}
             />
           </div>

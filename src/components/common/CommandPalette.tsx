@@ -6,6 +6,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { cleanupTempStorage } from "@/services/storageService";
 import { useAppState } from "@/stores/appStore";
 import { cn } from "@/utils/cn";
+import { SPRING_PANEL } from "@/utils/motion";
 
 interface PaletteAction {
   id: string;
@@ -187,16 +188,11 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -8 }}
+            initial={{ opacity: 0, scale: 0.96, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: -6 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            style={{
-              backgroundColor: "var(--glass-bg)",
-              borderColor: "var(--glass-border)",
-              backdropFilter: "var(--glass-blur)",
-            }}
-            className="w-full max-w-xl overflow-hidden rounded-2xl border shadow-md"
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={SPRING_PANEL}
+            className="fk-glass-elevated w-full max-w-xl overflow-hidden rounded-2xl border"
           >
             <div className="flex items-center gap-3 border-b border-border-subtle px-4 py-3">
               <Search className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />

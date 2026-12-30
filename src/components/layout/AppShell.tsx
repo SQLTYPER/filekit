@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [mobileMenuOpen]);
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-app text-text-primary">
+    <div className="fk-ambient-canvas flex h-full w-full overflow-hidden text-text-primary">
       <a
         href="#main-content"
         className="visually-hidden fixed top-3 left-3 z-50 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-contrast shadow-md"
@@ -28,8 +28,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      {/* Persistent desktop sidebar */}
-      <div className="hidden h-full lg:block">
+      {/* Persistent floating Liquid Glass desktop sidebar */}
+      <div className="hidden h-full p-2.5 pr-0 lg:block">
         <Sidebar />
       </div>
 

@@ -1,15 +1,18 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes } from "react";
+import { motion } from "motion/react";
+import { useRef, useState, type ButtonHTMLAttributes, type PointerEvent } from "react";
 import { cn } from "@/utils/cn";
+import { SPRING_ELASTIC } from "@/utils/motion";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50",
+  "relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-contrast hover:bg-accent-hover shadow-sm",
+        primary:
+          "bg-accent text-accent-contrast hover:bg-accent-hover shadow-sm [box-shadow:inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(37,99,235,0.26)]",
         secondary:
-          "border border-border-default bg-surface text-text-primary hover:bg-surface-hover hover:border-border-strong",
+          "border border-border-default bg-surface/90 text-text-primary hover:bg-surface-hover hover:border-border-strong [box-shadow:var(--shadow-sm)]",
         ghost: "text-text-secondary hover:bg-surface-hover hover:text-text-primary",
         subtle: "bg-accent-soft text-accent border border-accent-border hover:bg-accent/20",
         danger:
@@ -29,8 +32,18 @@ const buttonVariants = cva(
   }
 );
 
+interface Ripple {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+}
+
 export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
+  extends Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd"
+    >,
     VariantProps<typeof buttonVariants> {}
 
 export function Button({
@@ -38,13 +51,47 @@ export function Button({
   variant,
   size,
   type = "button",
+  onPointerDown,
+  children,
   ...props
 }: ButtonProps) {
+  const [ripples, setRipples] = useState<Ripple[]>([]);
+  const nextId = useRef(0);
+
+  const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    onPointerDown?.(event);
+    if (props.disabled) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const rSize = Math.max(rect.width, rect.height) * 0.75;
+    const id = nextId.current++;
+    setRipples((prev) => [...prev.slice(-2), { id, x, y, size: rSize }]);
+    window.setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== id));
+    }, 520);
+  };
+
   return (
-    <button
+    <motion.button
       type={type}
+      whileTap={props.disabled ? undefined : { scale: 0.962 }}
+      transition={SPRING_ELASTIC}
+      onPointerDown={handlePointerDown}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
-    />
+    >
+      {ripples.map((r) => (
+        <span
+          key={r.id}
+          aria-hidden="true"
+          className="fk-ripple-dot"
+          style={{ left: r.x, top: r.y, width: r.size, height: r.size }}
+        />
+      ))}
+      <span className="relative z-[1] inline-flex items-center justify-center gap-2">
+        {children}
+      </span>
+    </motion.button>
   );
 }

@@ -25,11 +25,7 @@ export function TitleBar({
 
   return (
     <header
-      style={{
-        backgroundColor: "var(--glass-bg)",
-        backdropFilter: "var(--glass-blur)",
-      }}
-      className="flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-4 border-b border-border-subtle px-4 lg:px-6"
+      className="fk-glass mx-3 mt-2.5 flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-4 rounded-2xl border px-4 lg:mx-5 lg:px-5"
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <Button

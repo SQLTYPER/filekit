@@ -57,7 +57,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <aside
       aria-label="Sidebar"
-      className="flex h-full w-[var(--sidebar-width)] shrink-0 flex-col border-r border-border-subtle bg-sidebar"
+      className="fk-glass flex h-full w-[var(--sidebar-width)] shrink-0 flex-col rounded-2xl border"
     >
       {/* Brand header */}
       <div className="flex h-[var(--topbar-height)] shrink-0 items-center gap-2.5 border-b border-border-subtle px-4">
@@ -67,8 +67,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <span className="truncate text-sm font-semibold tracking-tight text-text-primary">
               FileKit
             </span>
-            <span className="rounded border border-border-default bg-surface px-1 py-0 text-[10px] font-medium text-text-muted">
-              v0.1
+            <span className="rounded border border-border-default bg-surface/80 px-1 py-0 text-[10px] font-medium text-text-muted">
+              v0.9
             </span>
           </div>
           <p className="truncate text-[11px] text-text-muted">Local file workspace</p>

@@ -1,6 +1,8 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ErrorBoundary } from "@/app/ErrorBoundary";
+import { StartupReveal } from "@/components/common/StartupReveal";
 import { AppShell } from "@/components/layout/AppShell";
+import { SPRING_STANDARD } from "@/utils/motion";
 import { AdvancedToolkitPage } from "@/features/advanced/AdvancedToolkitPage";
 import { ArchiveToolkitPage } from "@/features/archives/ArchiveToolkitPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
@@ -62,10 +64,10 @@ function WorkspaceRouter() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={activeRoute}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.16, ease: "easeOut" }}
+          exit={{ opacity: 0, y: -5 }}
+          transition={SPRING_STANDARD}
         >
           {renderRoute(activeRoute)}
         </motion.div>
@@ -113,6 +115,7 @@ export function App() {
         <NotificationProvider>
           <SettingsProvider>
             <AppStateProvider>
+              <StartupReveal />
               <JobNotificationBridge />
               <WorkspaceRouter />
             </AppStateProvider>

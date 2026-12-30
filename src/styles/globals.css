@@ -112,6 +112,80 @@
   scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
+/* Selective Liquid Glass material surfaces (refract ambient canvas behind them) */
+.fk-glass {
+  background-color: var(--glass-bg);
+  border-color: var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+.fk-glass-elevated {
+  background-color: var(--glass-bg-elevated);
+  border-color: var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Subtle ambient spatial backdrop for Liquid Glass refraction */
+.fk-ambient-canvas {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(60% 50% at 14% 8%, var(--ambient-blue), transparent 70%),
+    radial-gradient(50% 45% at 88% 12%, var(--ambient-violet), transparent 68%);
+}
+
+/* Atomic button ripple (GPU transform + opacity only) */
+@keyframes fk-ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.65;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.fk-ripple-dot {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: var(--ripple-color);
+  animation: fk-ripple 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Controlled shimmer reserved for loading/processing states */
+@keyframes fk-shimmer-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.fk-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.fk-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  animation: fk-shimmer-slide 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
 @supports not (scrollbar-color: auto) {
   .fk-scroll {
     scrollbar-width: auto;

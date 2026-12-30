@@ -9,6 +9,7 @@ import {
 } from "react";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { SPRING_PANEL } from "@/utils/motion";
 
 export type NotificationTone = "info" | "success" | "warning" | "error";
 
@@ -108,11 +109,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
               <motion.div
                 key={n.id}
                 role="status"
-                initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                initial={{ opacity: 0, y: 12, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border p-3 shadow-md backdrop-blur-md ${colorClass}`}
+                exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                transition={SPRING_PANEL}
+                className={`fk-glass-elevated pointer-events-auto flex items-start gap-2.5 rounded-2xl border p-3 ${colorClass}`}
               >
                 <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
