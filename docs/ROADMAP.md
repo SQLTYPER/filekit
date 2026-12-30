@@ -54,9 +54,11 @@ All toolkits process files locally in Rust using the shared Phase 1 processing e
 - Audio: convert (`mp3`/`wav`/`flac`/`aac`/`m4a`/`ogg`/`opus`/`wma`/`aiff`) with lossless/lossy labels, trim, merge (differing sample rates), split, normalize/volume/fade/speed/reverse/silence-trim, metadata editor & stripper.
 - Verified with real synthetic `lavfi` test media (40/40 Rust tests passing). Local `media-src blob:` CSP enabled; rich in-app waveform/video player scheduled for Phase 9 polish.
 
-## Phase 8 — OCR & Advanced Toolkits
-- Optional local Tesseract OCR for images and scanned PDFs, structured exports.
-- Hex viewer, binary diff, integrity verification, container structure inspection, large-file split/join.
+## Phase 8 — OCR & Extraction Toolkit — Complete
+- Pure-Rust extraction hub (`services/ocr/{mod,engine,extract}.rs`) reusing Phases 1–7 without duplicating engines.
+- PDF scanned-page detection (`lopdf`), unified document extraction, structured data extraction (JSON paths, XML elements/attrs, YAML keys, CSV columns, HTML/MD links), safe ZIP text entry preview (256 KiB + zip-slip guard), unified metadata inspector with real SHA-256 + GPS/author/mismatch alerts & JSON export.
+- Optional local Tesseract OCR engine (custom `tesseract.exe` + `tessdata` config, preprocessing, real TSV confidence, searchable PDF output) and Whisper detection. Neither binary is installed on this machine; zero simulated OCR, zero cloud APIs, zero silent downloads.
+- **Advanced Toolkit** (hex viewer, binary diff, container inspection) remains planned.
 
 ## Phase 9 — Integration & UI Refinement
 - Unified queue panel, dashboard polish, animations, keyboard workflows, responsive verification.

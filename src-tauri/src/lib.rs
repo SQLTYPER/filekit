@@ -27,6 +27,7 @@ pub fn run() {
             app.manage(temp_service);
             app.manage(processing_registry);
             app.manage(services::media::MediaEngineConfig::default());
+            app.manage(services::ocr::OcrEngineConfig::default());
 
             Ok(())
         })
@@ -168,6 +169,16 @@ pub fn run() {
             commands::developer::dev_generate_qr,
             commands::developer::dev_export_qr,
             commands::developer::dev_export_text_output,
+            commands::ocr::ocr_engine_status,
+            commands::ocr::ocr_set_engine_config,
+            commands::ocr::ocr_recognize_image,
+            commands::ocr::ocr_image_to_pdf,
+            commands::ocr::ocr_scan_pdf,
+            commands::ocr::ocr_recognize_pdf_pages,
+            commands::ocr::extract_structured,
+            commands::ocr::extract_archive_entry_preview,
+            commands::ocr::extract_metadata_report,
+            commands::ocr::extract_export_json,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FileKit");

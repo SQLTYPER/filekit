@@ -58,4 +58,10 @@ Honest status of every module and capability as of **Phase 2 (PDF Toolkit)**.
 | **Media — Subtitles (inspect, extract SRT/ASS/VTT, mux external, strip)** | Implemented | Via FFprobe + FFmpeg copy/mov_text |
 | **Media — Audio suite (MP3/WAV/FLAC/AAC/M4A/OGG/Opus/WMA/AIFF)** | Implemented | Convert, lossless/lossy labels, trim, merge differing rates, split, effects, tags |
 | **Media — Built-in video/audio waveform player & batch queue retry UI** | Partial / Pending | Local `media-src blob:` CSP enabled; full player/waveform pending Phase 9 |
-| OCR & Extraction / Advanced Toolkits | Planned (Phase 8) | Scoped UI placeholder only |
+| **OCR — Image OCR & Searchable PDF** | Optional Engine | Implemented via `tesseract` + preprocessing + real TSV confidence (not installed on host) |
+| **OCR — PDF Text & Scanned-Page Detection** | Implemented | Pure-Rust `lopdf` page-by-page coverage report; page-range OCR requires Tesseract |
+| **Extraction — Documents, Structured Data (JSON/XML/YAML/CSV/HTML/MD)** | Implemented | Reuses Phase 5 engines; key/value paths, links, headings, JSON export |
+| **Extraction — Safe ZIP Text Entry Preview (256 KiB cap)** | Implemented | Enforces zip-slip traversal protection without full extraction |
+| **Extraction — Unified Metadata Inspector & Privacy Alerts** | Implemented | Real SHA-256, dimensions, PDF/doc/media fields; GPS & author alerts |
+| **Extraction — Local Speech-to-Text (Whisper)** | Unsupported (Not Installed) | Detection & config ready; no local binary present; zero cloud APIs |
+| Advanced Toolkit | Planned (Phase 8b) | Scoped UI placeholder only |

@@ -51,7 +51,8 @@ Every dependency is reviewed for offline operation, Windows compatibility, licen
 
 | Phase | Module | Candidate Library / Engine | Notes |
 | --- | --- | --- | --- |
-| 2 / 8 | OCR | External `Tesseract OCR` (optional PATH engine) | Used by PDF OCR when installed locally; never silently downloaded |
+| 2 / 8 | OCR | External `Tesseract OCR` (optional PATH or custom path) | Apache-2.0. Not detected on this machine; never bundled or silently downloaded |
+| 8 | Speech Recognition | External `whisper-cli` / `whisper` (optional PATH or custom path) | Not detected on this machine; cloud transcription is never used |
 | 3 | Images | `kamadak-exif` (reuses `image` v0.25) | EXIF inspection & stripping |
 | 4 | Archives | `zip`, `tar`, `flate2`, `bzip2`, `xz2`, `sevenz-rust` | Enforced via `validate_relative_entry_path` |
 | 5 | Documents | `pulldown-cmark`, `quick-xml`, `csv` | Pure Rust parsers |
