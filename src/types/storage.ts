@@ -3,6 +3,7 @@ export interface TempStorageInfo {
   fileCount: number;
   totalBytes: number;
   lastCleanedUnixMs: number | null;
+  autoCleanOnExit?: boolean;
 }
 
 export interface TempCleanupResult {
@@ -20,4 +21,11 @@ export interface AppInfo {
   localOnlyProcessing: boolean;
   telemetryEnabled: boolean;
   cloudSyncEnabled: boolean;
+}
+
+export interface ExternalEngineStatus {
+  name: string;
+  purpose: string;
+  detected: boolean;
+  requiredForCore: boolean;
 }

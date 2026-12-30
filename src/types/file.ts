@@ -1,4 +1,26 @@
+import type { ToolkitId } from "./navigation";
+
 export type FileSource = "native-dialog" | "native-drop" | "web-preview";
+
+export type FileCategory =
+  | "pdf"
+  | "image"
+  | "archive"
+  | "document"
+  | "code"
+  | "media"
+  | "executable"
+  | "binary"
+  | "empty";
+
+export interface DetectedFileType {
+  category: FileCategory;
+  detectedKind: string;
+  detectedMime: string;
+  signatureLabel: string;
+  extensionMismatch: boolean;
+  recommendedToolkits: ToolkitId[];
+}
 
 export interface SelectedFile {
   id: string;
@@ -11,12 +33,13 @@ export interface SelectedFile {
   modifiedUnixMs: number | null;
   selectedAtUnixMs: number;
   source: FileSource;
+  detection?: DetectedFileType;
 }
 
 export interface FileSelectionResult {
-  file: SelectedFile | null;
+  files: SelectedFile[];
   cancelled: boolean;
-  error: string | null;
+  errors: string[];
 }
 
 export interface FileValidationResult {

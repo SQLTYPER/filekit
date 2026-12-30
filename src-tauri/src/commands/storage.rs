@@ -14,3 +14,12 @@ pub fn cleanup_temp_storage(
 ) -> Result<TempCleanupResult, String> {
     temp_storage.cleanup_all()
 }
+
+#[tauri::command]
+pub fn set_auto_clean_on_exit(
+    temp_storage: State<'_, TempStorageService>,
+    enabled: bool,
+) -> bool {
+    temp_storage.set_auto_clean_on_exit(enabled);
+    temp_storage.should_auto_clean_on_exit()
+}

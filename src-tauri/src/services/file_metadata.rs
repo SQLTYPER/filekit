@@ -1,10 +1,11 @@
 use crate::security::path_validation::{strip_verbatim_prefix, validate_existing_file};
+use crate::services::file_detection::{detect_file_type, DetectedFileType};
 use serde::Serialize;
 use std::fs;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// Read-only metadata snapshot for a single explicitly selected file.
-/// FileKit does not read file contents or scan sibling files during selection.
+/// Read-only metadata & content-signature snapshot for an explicitly selected file.
+/// FileKit inspects at most the first 512 header bytes and never scans sibling files.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SelectedFileMetadata {
@@ -16,6 +17,7 @@ pub struct SelectedFileMetadata {
     pub is_read_only: bool,
     pub modified_unix_ms: Option<u64>,
     pub created_unix_ms: Option<u64>,
+    pub detection: DetectedFileType,
 }
 
 fn system_time_to_unix_ms(time: SystemTime) -> Option<u64> {
@@ -39,6 +41,8 @@ pub fn inspect_file_metadata(raw_path: &str) -> Result<SelectedFileMetadata, Str
         .map(|ext| ext.to_string_lossy().to_lowercase())
         .unwrap_or_default();
 
+    let detection = detect_file_type(&canonical, &extension);
+
     Ok(SelectedFileMetadata {
         path: strip_verbatim_prefix(&canonical),
         name,
@@ -48,5 +52,6 @@ pub fn inspect_file_metadata(raw_path: &str) -> Result<SelectedFileMetadata, Str
         is_read_only: metadata.permissions().readonly(),
         modified_unix_ms: metadata.modified().ok().and_then(system_time_to_unix_ms),
         created_unix_ms: metadata.created().ok().and_then(system_time_to_unix_ms),
+        detection,
     })
 }

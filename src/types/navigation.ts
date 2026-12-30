@@ -5,20 +5,28 @@ export type RouteId =
   | "pdf"
   | "images"
   | "archives"
-  | "developer"
   | "documents"
+  | "developer"
+  | "media"
+  | "file-management"
   | "inspector"
+  | "ocr"
+  | "advanced"
   | "settings";
 
 export type ToolkitId =
   | "pdf"
   | "images"
   | "archives"
-  | "developer"
   | "documents"
-  | "inspector";
+  | "developer"
+  | "media"
+  | "file-management"
+  | "inspector"
+  | "ocr"
+  | "advanced";
 
-export type NavSection = "workspace" | "toolkits" | "system";
+export type NavSection = "workspace" | "toolkits" | "utilities" | "system";
 
 export interface RouteMeta {
   id: RouteId;
@@ -27,4 +35,5 @@ export interface RouteMeta {
   description: string;
   section: NavSection;
   isToolkit: boolean;
+  keywords: string[];
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   CheckCircle2,
+  Cpu,
   FolderOpen,
   HardDrive,
   Info,
@@ -20,12 +21,16 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/hooks/useTheme";
 import { openOutputDirectoryPicker } from "@/services/fileService";
-import { getAppInfo, isNativeRuntime } from "@/services/native";
-import { cleanupTempStorage, getTempStorageInfo } from "@/services/storageService";
+import { getAppInfo, getOptionalDependencies, isNativeRuntime } from "@/services/native";
+import {
+  cleanupTempStorage,
+  getTempStorageInfo,
+  setAutoCleanOnExit,
+} from "@/services/storageService";
 import { useAppState } from "@/stores/appStore";
 import { useSettings } from "@/stores/settingsStore";
 import type { ThemePreference } from "@/types/settings";
-import type { AppInfo, TempStorageInfo } from "@/types/storage";
+import type { AppInfo, ExternalEngineStatus, TempStorageInfo } from "@/types/storage";
 import { cn } from "@/utils/cn";
 import { formatBytes, formatDateTime } from "@/utils/format";
 
@@ -47,6 +52,7 @@ export function SettingsPage() {
   const native = isNativeRuntime();
 
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
+  const [dependencies, setDependencies] = useState<ExternalEngineStatus[]>([]);
   const [tempInfo, setTempInfo] = useState<TempStorageInfo | null>(null);
   const [storageFeedback, setStorageFeedback] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
@@ -67,8 +73,14 @@ export function SettingsPage() {
 
   useEffect(() => {
     void getAppInfo().then(setAppInfo);
+    void getOptionalDependencies().then(setDependencies);
     void refreshStorage();
   }, [refreshStorage]);
+
+  // Keep the Rust window-exit cleanup flag synchronized with persisted user preference.
+  useEffect(() => {
+    void setAutoCleanOnExit(settings.autoCleanTempOnExit);
+  }, [settings.autoCleanTempOnExit]);
 
   const handleChooseOutputDirectory = async () => {
     setDirFeedback(null);
@@ -220,7 +232,7 @@ export function SettingsPage() {
           <Switch
             id="setting-confirm-overwrite"
             label="Always confirm before overwriting files"
-            description="Future processing engines will ask for confirmation before replacing any existing file."
+            description="Rust processing commands will refuse silent overwrites and use safe confirmation or renaming."
             checked={settings.confirmBeforeOverwrite}
             onCheckedChange={(checked) => void updateSettings({ confirmBeforeOverwrite: checked })}
           />
@@ -228,9 +240,12 @@ export function SettingsPage() {
           <Switch
             id="setting-auto-clean"
             label="Clean temporary workspace on exit"
-            description="Automatically clear FileKit-managed temporary files when the main window closes."
+            description="Controls whether the Rust backend clears FileKit-managed temporary files when the main window closes."
             checked={settings.autoCleanTempOnExit}
-            onCheckedChange={(checked) => void updateSettings({ autoCleanTempOnExit: checked })}
+            onCheckedChange={(checked) => {
+              void setAutoCleanOnExit(checked);
+              void updateSettings({ autoCleanTempOnExit: checked });
+            }}
           />
           <Separator />
 
@@ -273,6 +288,36 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* Optional local engines */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Cpu className="h-4 w-4 text-violet" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-text-primary">Optional local engines</h2>
+          </div>
+          <p className="text-xs text-text-secondary">
+            Passive PATH check only. FileKit never downloads or bundles external executables without
+            explicit review.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-2.5">
+          {dependencies.map((dep) => (
+            <div
+              key={dep.name}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-subtle bg-inset/60 px-3.5 py-3"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-text-primary">{dep.name}</p>
+                <p className="text-xs text-text-secondary">{dep.purpose}</p>
+              </div>
+              <Badge variant={dep.detected ? "success" : "neutral"}>
+                {dep.detected ? "Detected on PATH" : "Not detected (optional)"}
+              </Badge>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
       {/* Privacy model */}
       <Card>
         <CardHeader>
@@ -296,8 +341,8 @@ export function SettingsPage() {
               Local-first processing
             </div>
             <p className="text-xs leading-relaxed text-text-secondary">
-              No accounts, cloud storage, remote APIs, analytics, or telemetry. Every future tool
-              runs directly in Rust on your machine.
+              No accounts, cloud storage, remote APIs, analytics, or telemetry. Processing executes
+              directly in Rust on your machine.
             </p>
           </div>
           <div className="rounded-lg border border-border-subtle bg-inset/60 p-3.5">
@@ -306,8 +351,8 @@ export function SettingsPage() {
               Explicit file access
             </div>
             <p className="text-xs leading-relaxed text-text-secondary">
-              FileKit never scans folders automatically. Files are accessed only after you choose
-              or drop them, validated in Rust.
+              FileKit never scans folders automatically. Files are inspected only after explicit
+              selection, validated strictly in Rust.
             </p>
           </div>
           <div className="rounded-lg border border-border-subtle bg-inset/60 p-3.5">
@@ -316,8 +361,8 @@ export function SettingsPage() {
               Isolated temp files
             </div>
             <p className="text-xs leading-relaxed text-text-secondary">
-              Temporary workspaces live strictly inside FileKit&apos;s app data folder and are
-              cleaned automatically without touching user files.
+              Temporary workspaces live strictly inside FileKit&apos;s app data folder with
+              symlink-safe cleanup that never touches user files.
             </p>
           </div>
         </CardContent>

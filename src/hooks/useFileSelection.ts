@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import {
   inspectBrowserFile,
-  inspectNativeFilePath,
+  inspectNativeFilePaths,
   openNativeFilePicker,
 } from "@/services/fileService";
 import { isNativeRuntime } from "@/services/native";
@@ -14,14 +14,14 @@ interface UseFileSelectionResult {
   isDragOver: boolean;
   statusMessage: string | null;
   errorMessage: string | null;
-  pickFile: () => Promise<void>;
+  pickFiles: () => Promise<void>;
   handleBrowserFiles: (fileList: FileList | null) => void;
   setDragOver: (value: boolean) => void;
   clearFeedback: () => void;
 }
 
 export function useFileSelection(): UseFileSelectionResult {
-  const { addSelectedFile } = useAppState();
+  const { addSelectedFiles } = useAppState();
   const [isPicking, setIsPicking] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -32,33 +32,32 @@ export function useFileSelection(): UseFileSelectionResult {
     setErrorMessage(null);
   }, []);
 
-  const pickFile = useCallback(async () => {
+  const pickFiles = useCallback(async () => {
     setErrorMessage(null);
     setStatusMessage(null);
     setIsPicking(true);
     try {
-      const result = await openNativeFilePicker();
+      const result = await openNativeFilePicker(true);
       if (result.cancelled) {
         setStatusMessage("File selection cancelled.");
         return;
       }
-      if (result.error) {
-        setErrorMessage(result.error);
-        return;
+      const validFiles = result.files.filter((file) => validateSelectedFile(file).valid);
+      if (validFiles.length > 0) {
+        addSelectedFiles(validFiles);
+        setStatusMessage(
+          validFiles.length === 1
+            ? `Added ${validFiles[0].name} for read-only inspection.`
+            : `Added ${validFiles.length} files for read-only inspection.`
+        );
       }
-      if (result.file) {
-        const validation = validateSelectedFile(result.file);
-        if (!validation.valid) {
-          setErrorMessage(validation.reason ?? "The selected file could not be validated.");
-          return;
-        }
-        addSelectedFile(result.file);
-        setStatusMessage(`Added ${result.file.name} for read-only preview.`);
+      if (result.errors.length > 0) {
+        setErrorMessage(result.errors[0]);
       }
     } finally {
       setIsPicking(false);
     }
-  }, [addSelectedFile]);
+  }, [addSelectedFiles]);
 
   const handleBrowserFiles = useCallback(
     (fileList: FileList | null) => {
@@ -69,20 +68,26 @@ export function useFileSelection(): UseFileSelectionResult {
         return;
       }
 
-      const file = fileList[0];
-      const snapshot = inspectBrowserFile(file);
-      const validation = validateSelectedFile(snapshot);
-      if (!validation.valid) {
-        setErrorMessage(validation.reason ?? "The selected file could not be validated.");
+      const snapshots = Array.from(fileList)
+        .map(inspectBrowserFile)
+        .filter((snapshot) => validateSelectedFile(snapshot).valid);
+
+      if (snapshots.length === 0) {
+        setErrorMessage("No valid files were selected.");
         return;
       }
-      addSelectedFile(snapshot);
-      setStatusMessage(`Added ${snapshot.name} for read-only preview.`);
+
+      addSelectedFiles(snapshots);
+      setStatusMessage(
+        snapshots.length === 1
+          ? `Added ${snapshots[0].name} for read-only preview.`
+          : `Added ${snapshots.length} files for read-only preview.`
+      );
     },
-    [addSelectedFile]
+    [addSelectedFiles]
   );
 
-  // Subscribe to native OS file drops when running inside Tauri.
+  // Subscribe to native OS multi-file drops when running inside Tauri.
   useEffect(() => {
     if (!isNativeRuntime()) return;
 
@@ -99,35 +104,36 @@ export function useFileSelection(): UseFileSelectionResult {
           setIsDragOver(false);
         } else if (payload.type === "drop") {
           setIsDragOver(false);
-          const firstPath = payload.paths[0];
-          if (!firstPath) return;
+          if (payload.paths.length === 0) return;
           setErrorMessage(null);
           try {
-            const file = await inspectNativeFilePath(firstPath, "native-drop");
-            const validation = validateSelectedFile(file);
-            if (!validation.valid) {
-              setErrorMessage(validation.reason ?? "Dropped file could not be validated.");
-              return;
+            const result = await inspectNativeFilePaths(payload.paths, "native-drop");
+            const validFiles = result.files.filter((file) => validateSelectedFile(file).valid);
+            if (validFiles.length > 0) {
+              addSelectedFiles(validFiles);
+              setStatusMessage(
+                validFiles.length === 1
+                  ? `Added ${validFiles[0].name} via drag and drop.`
+                  : `Added ${validFiles.length} files via drag and drop.`
+              );
             }
-            addSelectedFile(file);
-            setStatusMessage(`Added ${file.name} via drag and drop.`);
+            if (result.errors.length > 0) {
+              setErrorMessage(result.errors[0]);
+            }
           } catch (err) {
             setErrorMessage(
               typeof err === "string"
                 ? err
                 : err instanceof Error
                   ? err.message
-                  : "Dropped item could not be inspected. Choose a regular file."
+                  : "Dropped items could not be inspected."
             );
           }
         }
       })
       .then((fn) => {
-        if (!active) {
-          fn();
-        } else {
-          unlisten = fn;
-        }
+        if (!active) fn();
+        else unlisten = fn;
       })
       .catch(() => {
         // Ignore gracefully if webview event binding fails.
@@ -137,14 +143,14 @@ export function useFileSelection(): UseFileSelectionResult {
       active = false;
       unlisten?.();
     };
-  }, [addSelectedFile]);
+  }, [addSelectedFiles]);
 
   return {
     isPicking,
     isDragOver,
     statusMessage,
     errorMessage,
-    pickFile,
+    pickFiles,
     handleBrowserFiles,
     setDragOver: setIsDragOver,
     clearFeedback,

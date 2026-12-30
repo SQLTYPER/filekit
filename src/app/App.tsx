@@ -1,13 +1,17 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ErrorBoundary } from "@/app/ErrorBoundary";
 import { AppShell } from "@/components/layout/AppShell";
+import { AdvancedToolkitPage } from "@/features/advanced/AdvancedToolkitPage";
 import { ArchiveToolkitPage } from "@/features/archives/ArchiveToolkitPage";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { DeveloperToolkitPage } from "@/features/developer/DeveloperToolkitPage";
 import { DocumentToolkitPage } from "@/features/documents/DocumentToolkitPage";
 import { FavouritesPage } from "@/features/favourites/FavouritesPage";
+import { FileManagementPage } from "@/features/file-management/FileManagementPage";
 import { ImageToolkitPage } from "@/features/images/ImageToolkitPage";
 import { InspectorPage } from "@/features/inspector/InspectorPage";
+import { MediaToolkitPage } from "@/features/media/MediaToolkitPage";
+import { OcrToolkitPage } from "@/features/ocr/OcrToolkitPage";
 import { PdfToolkitPage } from "@/features/pdf/PdfToolkitPage";
 import { RecentPage } from "@/features/recent/RecentPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
@@ -29,12 +33,20 @@ function renderRoute(route: RouteId) {
       return <ImageToolkitPage />;
     case "archives":
       return <ArchiveToolkitPage />;
-    case "developer":
-      return <DeveloperToolkitPage />;
     case "documents":
       return <DocumentToolkitPage />;
+    case "developer":
+      return <DeveloperToolkitPage />;
+    case "media":
+      return <MediaToolkitPage />;
+    case "file-management":
+      return <FileManagementPage />;
     case "inspector":
       return <InspectorPage />;
+    case "ocr":
+      return <OcrToolkitPage />;
+    case "advanced":
+      return <AdvancedToolkitPage />;
     case "settings":
       return <SettingsPage />;
   }

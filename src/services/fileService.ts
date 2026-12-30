@@ -1,5 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import type { FileSelectionResult, SelectedFile } from "@/types/file";
+import type { DetectedFileType, FileSelectionResult, SelectedFile } from "@/types/file";
+import type { OverwritePolicy } from "@/types/processing";
 import { extractExtension } from "@/utils/format";
 import { invokeNative, isNativeRuntime } from "./native";
 
@@ -12,6 +13,12 @@ interface NativeFileMetadata {
   isReadOnly: boolean;
   modifiedUnixMs: number | null;
   createdUnixMs: number | null;
+  detection?: DetectedFileType;
+}
+
+interface BatchInspectionResult {
+  files: NativeFileMetadata[];
+  errors: string[];
 }
 
 function createFileId(): string {
@@ -35,11 +42,12 @@ function toSelectedFileFromNative(
     modifiedUnixMs: meta.modifiedUnixMs,
     selectedAtUnixMs: Date.now(),
     source,
+    detection: meta.detection,
   };
 }
 
 /**
- * Inspects a single native path via the Rust backend without reading file contents.
+ * Inspects a single native path via Rust (metadata + first 512 header bytes only).
  */
 export async function inspectNativeFilePath(
   rawPath: string,
@@ -49,6 +57,26 @@ export async function inspectNativeFilePath(
     path: rawPath,
   });
   return toSelectedFileFromNative(metadata, source);
+}
+
+/**
+ * Inspects multiple native paths via Rust with per-file error isolation.
+ */
+export async function inspectNativeFilePaths(
+  rawPaths: string[],
+  source: "native-dialog" | "native-drop" = "native-dialog"
+): Promise<FileSelectionResult> {
+  if (rawPaths.length === 0) {
+    return { files: [], cancelled: true, errors: [] };
+  }
+  const result = await invokeNative<BatchInspectionResult>("inspect_selected_files", {
+    paths: rawPaths,
+  });
+  return {
+    files: result.files.map((meta) => toSelectedFileFromNative(meta, source)),
+    cancelled: false,
+    errors: result.errors,
+  };
 }
 
 /**
@@ -70,41 +98,41 @@ export function inspectBrowserFile(file: File): SelectedFile {
 }
 
 /**
- * Opens the OS native file picker inside Tauri.
- * Returns `{ cancelled: true }` cleanly if the user dismisses the dialog.
+ * Opens the OS native multi-file picker inside Tauri.
+ * Returns `{ cancelled: true }` cleanly if dismissed.
  */
-export async function openNativeFilePicker(): Promise<FileSelectionResult> {
+export async function openNativeFilePicker(multiple = true): Promise<FileSelectionResult> {
   if (!isNativeRuntime()) {
     return {
-      file: null,
+      files: [],
       cancelled: false,
-      error: "Native file picker requires the FileKit desktop shell.",
+      errors: ["Native file picker requires the FileKit desktop shell."],
     };
   }
 
   try {
     const selected = await open({
-      multiple: false,
+      multiple,
       directory: false,
-      title: "Select a file for FileKit",
+      title: multiple ? "Select file(s) for FileKit" : "Select a file for FileKit",
     });
 
     if (!selected) {
-      return { file: null, cancelled: true, error: null };
+      return { files: [], cancelled: true, errors: [] };
     }
 
-    const path = Array.isArray(selected) ? selected[0] : selected;
-    if (!path || typeof path !== "string") {
-      return { file: null, cancelled: true, error: null };
+    const paths = Array.isArray(selected) ? selected : [selected];
+    const validPaths = paths.filter((item): item is string => typeof item === "string" && item.length > 0);
+    if (validPaths.length === 0) {
+      return { files: [], cancelled: true, errors: [] };
     }
 
-    const file = await inspectNativeFilePath(path, "native-dialog");
-    return { file, cancelled: false, error: null };
+    return await inspectNativeFilePaths(validPaths, "native-dialog");
   } catch (err) {
     return {
-      file: null,
+      files: [],
       cancelled: false,
-      error: err instanceof Error ? err.message : "Could not open the selected file.",
+      errors: [err instanceof Error ? err.message : "Could not open the selected file(s)."],
     };
   }
 }
@@ -153,4 +181,20 @@ export async function openOutputDirectoryPicker(): Promise<{
             : "Selected directory could not be validated.",
     };
   }
+}
+
+export async function resolveOutputPath(
+  outputDir: string,
+  filename: string,
+  policy: OverwritePolicy = "rename"
+): Promise<string> {
+  return invokeNative<string>("resolve_output_path", {
+    outputDir,
+    filename,
+    policy,
+  });
+}
+
+export async function revealInExplorer(path: string): Promise<void> {
+  await invokeNative<void>("reveal_in_explorer", { path });
 }

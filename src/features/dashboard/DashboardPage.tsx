@@ -2,14 +2,21 @@ import {
   Activity,
   Archive,
   ArrowUpRight,
+  Binary,
   Clock,
   Code2,
   FileText,
+  Film,
+  FolderKanban,
   FolderSearch,
   Image as ImageIcon,
+  Layers,
+  ScanText,
   ShieldCheck,
+  Star,
   Trash2,
   Type,
+  XCircle,
   type LucideIcon,
 } from "lucide-react";
 import { getRouteMeta } from "@/app/routes";
@@ -30,7 +37,6 @@ interface QuickCategory {
   id: ToolkitId;
   title: string;
   subtitle: string;
-  countLabel: string;
   icon: LucideIcon;
   accentClass: string;
 }
@@ -39,49 +45,71 @@ const QUICK_CATEGORIES: readonly QuickCategory[] = [
   {
     id: "pdf",
     title: "PDF Toolkit",
-    subtitle: "Merge, split, compress, rotate & extract",
-    countLabel: "6 planned",
+    subtitle: "Merge, split, compress, rotate & convert",
     icon: FileText,
     accentClass: "text-accent border-accent-border bg-accent-soft",
   },
   {
     id: "images",
     title: "Image Toolkit",
-    subtitle: "Convert, resize, crop, compress & strip EXIF",
-    countLabel: "6 planned",
+    subtitle: "Convert, resize, crop, compress & EXIF",
     icon: ImageIcon,
     accentClass: "text-violet border-violet/30 bg-violet-soft",
   },
   {
     id: "archives",
     title: "Archive Toolkit",
-    subtitle: "Create, extract, inspect & protect ZIPs",
-    countLabel: "4 planned",
+    subtitle: "ZIP, 7Z, TAR, GZ, BZ2 & XZ safely",
     icon: Archive,
     accentClass: "text-accent border-accent-border bg-accent-soft",
   },
   {
-    id: "developer",
-    title: "Developer Toolkit",
-    subtitle: "JSON, Base64, URL, SHA hashes, UUID & QR",
-    countLabel: "7 planned",
-    icon: Code2,
+    id: "documents",
+    title: "Document Toolkit",
+    subtitle: "Convert, extract text, diff & Markdown",
+    icon: Type,
     accentClass: "text-violet border-violet/30 bg-violet-soft",
   },
   {
-    id: "documents",
-    title: "Document Toolkit",
-    subtitle: "Extract text, count words, diff & Markdown",
-    countLabel: "5 planned",
-    icon: Type,
+    id: "developer",
+    title: "Developer Toolkit",
+    subtitle: "JSON, XML, Base64, hashes, UUID & JWT",
+    icon: Code2,
+    accentClass: "text-accent border-accent-border bg-accent-soft",
+  },
+  {
+    id: "media",
+    title: "Audio & Video",
+    subtitle: "Convert, trim & inspect via local FFmpeg",
+    icon: Film,
+    accentClass: "text-violet border-violet/30 bg-violet-soft",
+  },
+  {
+    id: "file-management",
+    title: "File Management",
+    subtitle: "Bulk rename, duplicates & folder stats",
+    icon: FolderKanban,
     accentClass: "text-accent border-accent-border bg-accent-soft",
   },
   {
     id: "inspector",
     title: "File Inspector",
-    subtitle: "Signatures, metadata, checksums & duplicates",
-    countLabel: "5 planned",
+    subtitle: "Signatures, MIME types & privacy check",
     icon: FolderSearch,
+    accentClass: "text-violet border-violet/30 bg-violet-soft",
+  },
+  {
+    id: "ocr",
+    title: "OCR & Extraction",
+    subtitle: "Local text & table recognition",
+    icon: ScanText,
+    accentClass: "text-accent border-accent-border bg-accent-soft",
+  },
+  {
+    id: "advanced",
+    title: "Advanced Toolkit",
+    subtitle: "Hex view, binary diff & split/join",
+    icon: Binary,
     accentClass: "text-violet border-violet/30 bg-violet-soft",
   },
 ];
@@ -93,6 +121,10 @@ export function DashboardPage() {
     removeSelectedFile,
     clearSelectedFiles,
     recentTools,
+    favourites,
+    activeJobs,
+    jobHistory,
+    cancelJob,
     activity,
   } = useAppState();
 
@@ -101,7 +133,7 @@ export function DashboardPage() {
     isDragOver,
     statusMessage,
     errorMessage,
-    pickFile,
+    pickFiles,
     handleBrowserFiles,
     setDragOver,
   } = useFileSelection();
@@ -122,12 +154,12 @@ export function DashboardPage() {
                 Welcome to FileKit
               </h1>
               <Badge variant="neutral" className="font-mono text-[11px]">
-                v0.1.0 Foundation
+                v0.1.0 · Phase 1 Engine
               </Badge>
             </div>
             <p className="mt-1 max-w-2xl text-sm text-text-secondary">
-              Every file. Every tool. One place. A privacy-first Windows utility workspace built
-              for local file operations with zero cloud dependency.
+              Every file. Every tool. One place. A privacy-first Windows utility workstation with a
+              unified local processing engine, content-based file detection, and zero cloud uploads.
             </p>
           </div>
         </div>
@@ -136,21 +168,22 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* File intake / drag-and-drop foundation */}
+      {/* Unified multi-file import workspace */}
       <section aria-labelledby="intake-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="intake-heading" className="text-sm font-semibold text-text-primary">
-              File selection workspace
+              Unified file import
             </h2>
             <p className="text-xs text-text-secondary">
-              Preview metadata safely using the native file dialog or drag-and-drop.
+              Select or drop multiple files to inspect metadata, verify signatures, and see
+              relevant toolkits. Press <kbd className="rounded border border-border-default bg-surface px-1 py-0 font-mono text-[10px]">Ctrl+K</kbd> to jump anywhere.
             </p>
           </div>
           {selectedFiles.length > 0 && (
             <Button variant="ghost" size="sm" onClick={clearSelectedFiles}>
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear selection
+              Clear selection ({selectedFiles.length})
             </Button>
           )}
         </div>
@@ -160,7 +193,7 @@ export function DashboardPage() {
           isDragOver={isDragOver}
           statusMessage={statusMessage}
           errorMessage={errorMessage}
-          onPickNative={() => void pickFile()}
+          onPickNative={() => void pickFiles()}
           onBrowserFiles={handleBrowserFiles}
           onDragOverChange={setDragOver}
         />
@@ -169,51 +202,135 @@ export function DashboardPage() {
           <ul className="space-y-2" aria-label="Selected files">
             {selectedFiles.map((file) => (
               <li key={file.id}>
-                <SelectedFileCard file={file} onRemove={removeSelectedFile} />
+                <SelectedFileCard
+                  file={file}
+                  onRemove={removeSelectedFile}
+                  onOpenToolkit={(toolkitId) => navigate(toolkitId)}
+                />
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      {/* Quick tool categories */}
+      {/* Live Processing Queue Summary */}
+      <section aria-labelledby="queue-heading" className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 id="queue-heading" className="text-sm font-semibold text-text-primary">
+            Processing queue
+          </h2>
+          <span className="font-mono text-xs text-text-muted">
+            {activeJobs.length} active · {jobHistory.length} recorded
+          </span>
+        </div>
+
+        {activeJobs.length === 0 ? (
+          <Card>
+            <CardContent className="flex items-center justify-between gap-4 p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-default bg-inset text-text-muted">
+                  <Layers className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-text-primary">Queue is idle</p>
+                  <p className="text-xs text-text-secondary">
+                    The unified Rust processing engine, cancellation tokens, and history store are
+                    active. Toolkit engines arrive starting in Phase 2 (PDF).
+                  </p>
+                </div>
+              </div>
+              {jobHistory.length > 0 && (
+                <Button variant="ghost" size="sm" onClick={() => navigate("recent")}>
+                  View history
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-2">
+            {activeJobs.map((job) => (
+              <Card key={job.jobId}>
+                <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-medium text-text-primary">
+                        {job.operation}
+                      </p>
+                      <Badge variant="violet" className="text-[10px]">
+                        {job.status}
+                      </Badge>
+                    </div>
+                    <p className="mt-0.5 text-xs text-text-secondary">
+                      {job.currentStage} ({job.filesProcessed}/{job.totalFiles})
+                    </p>
+                    {job.progressPercent !== null && (
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-inset">
+                        <div
+                          className="h-full rounded-full bg-accent transition-all duration-150"
+                          style={{ width: `${Math.min(100, Math.max(0, job.progressPercent))}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => void cancelJob(job.jobId)}
+                  >
+                    <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    Cancel
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* All 10 Toolkit Categories */}
       <section aria-labelledby="categories-heading" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 id="categories-heading" className="text-sm font-semibold text-text-primary">
-            Tool categories
+            Toolkits
           </h2>
-          <span className="text-xs text-text-muted">6 modular toolkits</span>
+          <span className="text-xs text-text-muted">10 modular local suites</span>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {QUICK_CATEGORIES.map((category) => {
             const Icon = category.icon;
+            const pinned = favourites.includes(category.id);
             return (
               <button
                 key={category.id}
                 type="button"
                 onClick={() => navigate(category.id)}
-                className="group flex flex-col justify-between rounded-xl border border-border-default bg-surface p-4 text-left shadow-sm transition-all duration-150 hover:border-border-strong hover:bg-surface-hover"
+                className="group flex flex-col justify-between rounded-xl border border-border-default bg-surface p-3.5 text-left shadow-sm transition-all duration-150 hover:border-border-strong hover:bg-surface-hover"
               >
-                <div className="flex w-full items-start justify-between gap-3">
+                <div className="flex w-full items-start justify-between gap-2">
                   <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${category.accentClass}`}
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${category.accentClass}`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
-                  <ArrowUpRight
-                    className="h-4 w-4 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-text-primary"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="mt-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-text-primary">{category.title}</h3>
-                    <span className="font-mono text-[11px] text-text-muted">
-                      {category.countLabel}
-                    </span>
+                  <div className="flex items-center gap-1">
+                    {pinned && (
+                      <Star
+                        className="h-3.5 w-3.5 fill-warning text-warning"
+                        aria-label="Favourited"
+                      />
+                    )}
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-text-primary"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <p className="mt-1 text-xs text-text-secondary">{category.subtitle}</p>
+                </div>
+                <div className="mt-3">
+                  <h3 className="text-xs font-semibold text-text-primary">{category.title}</h3>
+                  <p className="mt-0.5 text-[11px] leading-snug text-text-secondary">
+                    {category.subtitle}
+                  </p>
                 </div>
               </button>
             );
@@ -232,7 +349,7 @@ export function DashboardPage() {
               compact
               icon={Clock}
               title="No tools opened yet"
-              description="Toolkits you visit will appear here for quick access during future sessions."
+              description="Toolkits you visit will appear here for quick access across sessions."
             />
           ) : (
             <Card>
@@ -270,7 +387,7 @@ export function DashboardPage() {
               compact
               icon={Activity}
               title="No activity recorded"
-              description="Select a file or perform a workspace action to see local session history."
+              description="Import files or run workspace actions to see local session history."
             />
           ) : (
             <Card>
@@ -297,7 +414,7 @@ export function DashboardPage() {
         </section>
       </div>
 
-      {/* Subtle privacy guarantee strip */}
+      {/* Privacy guarantee strip */}
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success/25 bg-success-soft px-4 py-3">
         <div className="flex items-center gap-2.5 text-xs text-text-primary">
           <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />

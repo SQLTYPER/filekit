@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { AppInfo } from "@/types/storage";
+import type { AppInfo, ExternalEngineStatus } from "@/types/storage";
 
 /**
  * Checks whether FileKit is running inside the native Tauri desktop shell.
@@ -36,4 +36,24 @@ export async function getAppInfo(): Promise<AppInfo> {
     };
   }
   return invokeNative<AppInfo>("get_app_info");
+}
+
+export async function getOptionalDependencies(): Promise<ExternalEngineStatus[]> {
+  if (!isNativeRuntime()) {
+    return [
+      {
+        name: "FFmpeg",
+        purpose: "Optional local audio & video processing engine (Phase 7)",
+        detected: false,
+        requiredForCore: false,
+      },
+      {
+        name: "Tesseract OCR",
+        purpose: "Optional local OCR engine for scanned PDFs and images (Phase 8)",
+        detected: false,
+        requiredForCore: false,
+      },
+    ];
+  }
+  return invokeNative<ExternalEngineStatus[]>("get_optional_dependencies");
 }

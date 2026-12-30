@@ -1,44 +1,47 @@
 import type { ToolkitId } from "./navigation";
 
 export type ProcessingStatus =
-  | "idle"
+  | "queued"
   | "validating"
-  | "ready"
-  | "processing"
+  | "running"
   | "completed"
   | "failed"
   | "cancelled";
 
-export interface ProcessingRequest<TOptions = Record<string, unknown>> {
-  jobId: string;
-  toolkit: ToolkitId;
-  operation: string;
-  inputPaths: string[];
-  outputDirectory: string | null;
-  options: TOptions;
+export type OverwritePolicy = "fail" | "rename" | "overwrite";
+
+export interface JobFileResult {
+  inputName: string;
+  outputPath: string | null;
+  success: boolean;
+  error: string | null;
 }
 
-export interface ProcessingProgress {
+export interface JobRecord {
   jobId: string;
   toolkit: ToolkitId;
   operation: string;
   status: ProcessingStatus;
-  percent: number | null;
-  message: string;
-}
-
-export interface ProcessingResult {
-  jobId: string;
-  status: Extract<ProcessingStatus, "completed" | "failed" | "cancelled">;
+  progressPercent: number | null;
+  currentStage: string;
+  filesProcessed: number;
+  totalFiles: number;
+  inputNames: string[];
   outputPaths: string[];
-  errorMessage?: string;
-  durationMs: number;
+  fileResults: JobFileResult[];
+  errorSummary: string | null;
+  errorDetail: string | null;
+  createdAtUnixMs: number;
+  startedAtUnixMs: number | null;
+  completedAtUnixMs: number | null;
+  durationMs: number | null;
 }
 
 export interface ProcessingCapabilities {
   engineVersion: string;
   localOnly: boolean;
   activeJobs: number;
+  historyCount: number;
   implementedToolkits: ToolkitId[];
   plannedToolkits: ToolkitId[];
 }

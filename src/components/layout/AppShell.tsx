@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { CommandPalette } from "@/components/common/CommandPalette";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { TitleBar } from "@/components/layout/TitleBar";
@@ -32,7 +33,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Collapsible mobile/narrow-window drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div
+          className="fixed inset-0 z-40 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
           <button
             type="button"
             aria-label="Close navigation menu"
@@ -56,6 +62,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
         <StatusBar />
       </div>
+
+      <CommandPalette />
     </div>
   );
 }

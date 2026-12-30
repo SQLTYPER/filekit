@@ -58,7 +58,7 @@ export function FileDropZone({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "relative flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-9 text-center transition-all duration-150",
+        "relative flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-8 text-center transition-all duration-150",
         isDragOver
           ? "border-accent bg-accent-soft"
           : "border-border-strong bg-inset/70 hover:border-accent/60 hover:bg-inset"
@@ -68,7 +68,8 @@ export function FileDropZone({
         <input
           ref={inputRef}
           type="file"
-          aria-label="Choose a file for read-only metadata preview"
+          multiple
+          aria-label="Choose one or more files for read-only metadata preview"
           className="visually-hidden"
           onChange={(event) => {
             onBrowserFiles(event.target.files);
@@ -79,7 +80,7 @@ export function FileDropZone({
 
       <div
         className={cn(
-          "mb-3.5 flex h-12 w-12 items-center justify-center rounded-xl border transition-colors",
+          "mb-3 flex h-11 w-11 items-center justify-center rounded-xl border transition-colors",
           isDragOver
             ? "border-accent-border bg-accent-soft text-accent"
             : "border-border-default bg-surface text-accent"
@@ -89,22 +90,17 @@ export function FileDropZone({
       </div>
 
       <h2 className="text-base font-semibold text-text-primary">
-        {isDragOver ? "Release to inspect file metadata" : "Select or drop a file"}
+        {isDragOver ? "Release to inspect file(s)" : "Import or drop files"}
       </h2>
-      <p className="mt-1.5 max-w-md text-xs leading-relaxed text-text-secondary">
-        FileKit reads basic metadata only (filename, extension, and size). Nothing is modified,
-        scanned, or uploaded outside your device.
+      <p className="mt-1 max-w-md text-xs leading-relaxed text-text-secondary">
+        FileKit reads metadata and the first 512 signature bytes to detect real file types and
+        suggest matching toolkits. No operations run automatically.
       </p>
 
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-        <Button
-          variant="primary"
-          size="md"
-          onClick={handleChooseClick}
-          disabled={isPicking}
-        >
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+        <Button variant="primary" size="md" onClick={handleChooseClick} disabled={isPicking}>
           <FolderOpen className="h-4 w-4" aria-hidden="true" />
-          {isPicking ? "Opening dialog…" : "Choose file"}
+          {isPicking ? "Opening dialog…" : "Choose files"}
         </Button>
       </div>
 

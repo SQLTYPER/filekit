@@ -1,9 +1,24 @@
-use crate::services::processing::{ProcessingCapabilities, ProcessingRegistry};
+use crate::services::processing::{JobRecord, ProcessingCapabilities, ProcessingRegistry};
 use tauri::State;
 
 #[tauri::command]
 pub fn get_processing_capabilities(registry: State<'_, ProcessingRegistry>) -> ProcessingCapabilities {
     registry.capabilities()
+}
+
+#[tauri::command]
+pub fn list_processing_jobs(registry: State<'_, ProcessingRegistry>) -> Vec<JobRecord> {
+    registry.list_active_jobs()
+}
+
+#[tauri::command]
+pub fn get_processing_history(registry: State<'_, ProcessingRegistry>) -> Vec<JobRecord> {
+    registry.get_history()
+}
+
+#[tauri::command]
+pub fn clear_processing_history(registry: State<'_, ProcessingRegistry>) -> Result<(), String> {
+    registry.clear_history()
 }
 
 #[tauri::command]

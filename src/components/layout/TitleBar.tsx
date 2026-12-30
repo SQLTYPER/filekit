@@ -1,4 +1,4 @@
-import { Menu, Monitor, Moon, Sun, X } from "lucide-react";
+import { Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
 import { getRouteMeta } from "@/app/routes";
 import { PrivacyBadge } from "@/components/common/PrivacyBadge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ export function TitleBar({
   mobileMenuOpen: boolean;
   onToggleMobileMenu: () => void;
 }) {
-  const { activeRoute, selectedFiles } = useAppState();
+  const { activeRoute, selectedFiles, activeJobs, setCommandPaletteOpen } = useAppState();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const meta = getRouteMeta(activeRoute);
 
@@ -22,7 +22,13 @@ export function TitleBar({
   };
 
   return (
-    <header className="flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-4 border-b border-border-subtle bg-sidebar/60 px-4 lg:px-6">
+    <header
+      style={{
+        backgroundColor: "var(--glass-bg)",
+        backdropFilter: "var(--glass-blur)",
+      }}
+      className="flex h-[var(--topbar-height)] shrink-0 items-center justify-between gap-4 border-b border-border-subtle px-4 lg:px-6"
+    >
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
           variant="ghost"
@@ -48,13 +54,31 @@ export function TitleBar({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5">
-        {selectedFiles.length > 0 && (
-          <span className="hidden rounded-full border border-accent-border bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent sm:inline-flex">
-            {selectedFiles.length} file{selectedFiles.length === 1 ? "" : "s"} selected
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setCommandPaletteOpen(true)}
+          aria-label="Open command palette (Ctrl+K)"
+          className="hidden h-8 items-center gap-2 rounded-lg border border-border-default bg-surface/70 px-2.5 text-xs text-text-muted transition-colors hover:border-border-strong hover:text-text-primary sm:inline-flex"
+        >
+          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Search commands…</span>
+          <kbd className="rounded border border-border-subtle bg-inset px-1.5 py-0 font-mono text-[10px] text-text-muted">
+            Ctrl K
+          </kbd>
+        </button>
+
+        {activeJobs.length > 0 && (
+          <span className="inline-flex rounded-full border border-violet/30 bg-violet-soft px-2.5 py-0.5 text-xs font-medium text-violet">
+            {activeJobs.length} running
           </span>
         )}
-        <PrivacyBadge compact className="hidden md:inline-flex" />
+        {selectedFiles.length > 0 && (
+          <span className="hidden rounded-full border border-accent-border bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent md:inline-flex">
+            {selectedFiles.length} file{selectedFiles.length === 1 ? "" : "s"}
+          </span>
+        )}
+        <PrivacyBadge compact className="hidden xl:inline-flex" />
         <Button
           variant="ghost"
           size="icon"

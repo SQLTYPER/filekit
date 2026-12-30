@@ -1,11 +1,15 @@
 import {
   Archive,
+  Binary,
   Clock,
   Code2,
   FileText,
+  Film,
+  FolderKanban,
   FolderSearch,
   Image as ImageIcon,
   LayoutDashboard,
+  ScanText,
   Settings,
   ShieldCheck,
   Star,
@@ -27,17 +31,22 @@ export const ROUTE_ICONS: Record<RouteId, LucideIcon> = {
   pdf: FileText,
   images: ImageIcon,
   archives: Archive,
-  developer: Code2,
   documents: Type,
+  developer: Code2,
+  media: Film,
+  "file-management": FolderKanban,
   inspector: FolderSearch,
+  ocr: ScanText,
+  advanced: Binary,
   settings: Settings,
 };
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { activeRoute, navigate, favourites, recentFiles } = useAppState();
+  const { activeRoute, navigate, favourites, recentFiles, jobHistory } = useAppState();
 
   const workspaceRoutes = ROUTES.filter((r) => r.section === "workspace");
   const toolkitRoutes = ROUTES.filter((r) => r.section === "toolkits");
+  const utilityRoutes = ROUTES.filter((r) => r.section === "utilities");
   const systemRoutes = ROUTES.filter((r) => r.section === "system");
 
   const handleSelect = (id: RouteId) => {
@@ -78,7 +87,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               onClick={() => handleSelect(route.id)}
               badge={
                 route.id === "recent"
-                  ? recentFiles.length || undefined
+                  ? recentFiles.length + jobHistory.length || undefined
                   : route.id === "favourites"
                     ? favourites.length || undefined
                     : undefined
@@ -87,8 +96,20 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           ))}
         </NavGroup>
 
-        <NavGroup title="Toolkits">
+        <NavGroup title="Core Toolkits">
           {toolkitRoutes.map((route) => (
+            <NavItem
+              key={route.id}
+              label={route.label}
+              icon={ROUTE_ICONS[route.id]}
+              active={activeRoute === route.id}
+              onClick={() => handleSelect(route.id)}
+            />
+          ))}
+        </NavGroup>
+
+        <NavGroup title="Utilities">
+          {utilityRoutes.map((route) => (
             <NavItem
               key={route.id}
               label={route.label}

@@ -13,6 +13,15 @@ pub struct AppInfo {
     pub cloud_sync_enabled: bool,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExternalEngineStatus {
+    pub name: String,
+    pub purpose: String,
+    pub detected: bool,
+    pub required_for_core: bool,
+}
+
 #[tauri::command]
 pub fn get_app_info() -> AppInfo {
     AppInfo {
@@ -24,4 +33,44 @@ pub fn get_app_info() -> AppInfo {
         telemetry_enabled: TELEMETRY_ENABLED,
         cloud_sync_enabled: CLOUD_SYNC_ENABLED,
     }
+}
+
+/// Checks passively whether optional local CLI engines are present on PATH.
+/// Never downloads, installs, or executes them automatically.
+#[tauri::command]
+pub fn get_optional_dependencies() -> Vec<ExternalEngineStatus> {
+    vec![
+        ExternalEngineStatus {
+            name: "FFmpeg".to_string(),
+            purpose: "Optional local audio & video processing engine (Phase 7)".to_string(),
+            detected: find_on_path("ffmpeg"),
+            required_for_core: false,
+        },
+        ExternalEngineStatus {
+            name: "Tesseract OCR".to_string(),
+            purpose: "Optional local OCR engine for scanned PDFs and images (Phase 8)".to_string(),
+            detected: find_on_path("tesseract"),
+            required_for_core: false,
+        },
+    ]
+}
+
+fn find_on_path(binary: &str) -> bool {
+    let Some(path_var) = std::env::var_os("PATH") else {
+        return false;
+    };
+    let candidate_names: Vec<String> = if cfg!(windows) {
+        vec![format!("{binary}.exe"), binary.to_string()]
+    } else {
+        vec![binary.to_string()]
+    };
+
+    for dir in std::env::split_paths(&path_var) {
+        for name in &candidate_names {
+            if dir.join(name).is_file() {
+                return true;
+            }
+        }
+    }
+    false
 }

@@ -8,6 +8,7 @@ export async function getTempStorageInfo(): Promise<TempStorageInfo> {
       fileCount: 0,
       totalBytes: 0,
       lastCleanedUnixMs: null,
+      autoCleanOnExit: true,
     };
   }
   return invokeNative<TempStorageInfo>("get_temp_storage_info");
@@ -23,4 +24,9 @@ export async function cleanupTempStorage(): Promise<TempCleanupResult> {
     };
   }
   return invokeNative<TempCleanupResult>("cleanup_temp_storage");
+}
+
+export async function setAutoCleanOnExit(enabled: boolean): Promise<boolean> {
+  if (!isNativeRuntime()) return enabled;
+  return invokeNative<boolean>("set_auto_clean_on_exit", { enabled });
 }

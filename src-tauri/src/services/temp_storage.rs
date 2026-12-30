@@ -2,6 +2,7 @@ use crate::security::path_validation::{ensure_contained_within, strip_verbatim_p
 use serde::Serialize;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -13,6 +14,7 @@ pub struct TempStorageInfo {
     pub file_count: u64,
     pub total_bytes: u64,
     pub last_cleaned_unix_ms: Option<u64>,
+    pub auto_clean_on_exit: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -26,10 +28,11 @@ pub struct TempCleanupResult {
 
 /// Manages FileKit's isolated temporary directory.
 /// Guarantees that cleanup operations never traverse outside `root_dir`
-/// and never delete user-owned files.
+/// and never delete user-owned files — even if a symlink points elsewhere.
 pub struct TempStorageService {
     root_dir: PathBuf,
     last_cleaned_unix_ms: Mutex<Option<u64>>,
+    auto_clean_on_exit: AtomicBool,
 }
 
 impl TempStorageService {
@@ -39,6 +42,7 @@ impl TempStorageService {
         Ok(Self {
             root_dir: canonical,
             last_cleaned_unix_ms: Mutex::new(None),
+            auto_clean_on_exit: AtomicBool::new(true),
         })
     }
 
@@ -46,7 +50,15 @@ impl TempStorageService {
         &self.root_dir
     }
 
-    /// Creates an isolated working directory for a single future processing job.
+    pub fn set_auto_clean_on_exit(&self, enabled: bool) {
+        self.auto_clean_on_exit.store(enabled, Ordering::SeqCst);
+    }
+
+    pub fn should_auto_clean_on_exit(&self) -> bool {
+        self.auto_clean_on_exit.load(Ordering::SeqCst)
+    }
+
+    /// Creates an isolated working directory for a single processing job.
     /// Dropping the returned `TempJobGuard` cleans it up automatically on success,
     /// failure, or cancellation.
     pub fn create_job_dir(&self, job_id: &str) -> Result<TempJobGuard, String> {
@@ -86,10 +98,13 @@ impl TempStorageService {
             file_count,
             total_bytes,
             last_cleaned_unix_ms: last_cleaned,
+            auto_clean_on_exit: self.should_auto_clean_on_exit(),
         })
     }
 
     /// Safely deletes only entries strictly contained within FileKit's temp directory.
+    /// Inspects `symlink_metadata` first so symlinks pointing outside the temp root
+    /// are unlinked cleanly without following them or aborting cleanup.
     pub fn cleanup_all(&self) -> Result<TempCleanupResult, String> {
         fs::create_dir_all(&self.root_dir)
             .map_err(|err| format!("Failed to ensure temporary directory exists: {err}"))?;
@@ -105,15 +120,14 @@ impl TempStorageService {
                 .map_err(|err| format!("Failed to read temporary entry: {err}"))?;
             let entry_path = entry.path();
 
-            // Double-check strict containment before any removal.
-            let canonical_entry = ensure_contained_within(&entry_path, &self.root_dir)
-                .map_err(|err| err.to_string())?;
-
+            // Check symlink status BEFORE canonicalizing so we never follow an escaping link.
             let metadata = fs::symlink_metadata(&entry_path)
                 .map_err(|err| format!("Failed to read temporary entry metadata: {err}"))?;
 
             if metadata.file_type().is_symlink() {
-                // Remove only the symlink itself, never its target.
+                if entry_path.parent() != Some(self.root_dir.as_path()) {
+                    continue;
+                }
                 #[cfg(windows)]
                 {
                     if fs::remove_file(&entry_path).is_err() {
@@ -127,7 +141,14 @@ impl TempStorageService {
                         .map_err(|err| format!("Failed to remove temp link: {err}"))?;
                 }
                 removed_entries += 1;
-            } else if canonical_entry.is_dir() {
+                continue;
+            }
+
+            // Double-check strict containment before any recursive removal.
+            let canonical_entry = ensure_contained_within(&entry_path, &self.root_dir)
+                .map_err(|err| err.to_string())?;
+
+            if canonical_entry.is_dir() {
                 let (_, bytes) = measure_directory(&canonical_entry).unwrap_or((0, 0));
                 fs::remove_dir_all(&canonical_entry)
                     .map_err(|err| format!("Failed to remove temp directory: {err}"))?;
@@ -218,7 +239,7 @@ mod tests {
 
     #[test]
     fn creates_and_cleans_job_directory_safely() {
-        let base = std::env::temp_dir().join(format!("filekit-unit-{}", current_unix_ms()));
+        let base = std::env::temp_dir().join(format!("filekit-unit-{}", uuid::Uuid::new_v4()));
         let service = TempStorageService::initialize(base.clone()).expect("init temp service");
 
         {
@@ -234,6 +255,18 @@ mod tests {
         assert_eq!(after_drop.file_count, 0);
         assert_eq!(after_drop.total_bytes, 0);
 
+        let _ = fs::remove_dir_all(base);
+    }
+
+    #[test]
+    fn toggles_auto_clean_on_exit_preference() {
+        let base = std::env::temp_dir().join(format!("filekit-pref-{}", uuid::Uuid::new_v4()));
+        let service = TempStorageService::initialize(base.clone()).expect("init temp service");
+        assert!(service.should_auto_clean_on_exit());
+        service.set_auto_clean_on_exit(false);
+        assert!(!service.should_auto_clean_on_exit());
+        let info = service.inspect().expect("inspect");
+        assert!(!info.auto_clean_on_exit);
         let _ = fs::remove_dir_all(base);
     }
 }
