@@ -15,8 +15,11 @@ Every dependency is reviewed for offline operation, Windows compatibility, licen
 | `uuid` v1 (`v4`) | Job IDs & CSPRNG bytes for AES-256 PDF keys | MIT / Apache-2.0 | Yes |
 | `lopdf` v0.48 (`embed_image`) | PDF inspection, merge, split, transform, edit, text extraction, metadata, AES-256 encrypt/decrypt, repair | MIT | Yes |
 | `hayro` v0.10 + `hayro-syntax` v0.10 | Pure-Rust CPU PDF rendering for live thumbnails, preview, PDF→PNG/JPG, OCR rasterization (`#![forbid(unsafe_code)]`) | Apache-2.0 / MIT | Yes |
-| `image` v0.25 | PNG/JPG/WebP/BMP/TIFF/GIF decoding (Images→PDF) and PNG/JPG encoding | MIT / Apache-2.0 | Yes |
-| `base64` v0.22 | Compact JPEG thumbnail data URL encoding without weakening CSP | MIT / Apache-2.0 | Yes |
+| `image` v0.25 (`png, jpeg, webp, bmp, tiff, gif, ico`) | Decoding, encoding, resize, crop, rotate, flip, tonal edits, animated GIF frames | MIT / Apache-2.0 | Yes |
+| `base64` v0.22 | Compact JPEG/PNG preview data URL encoding without weakening CSP | MIT / Apache-2.0 | Yes |
+| `kamadak-exif` v0.6 | Pure-Rust EXIF & GPS metadata reading | BSD-2-Clause | Yes |
+| `img-parts` v0.4 | Lossless container-level metadata stripping (JPEG/PNG/WebP) | MIT / Apache-2.0 | Yes |
+| `ab_glyph` v0.2 | Pure-Rust TrueType glyph rasterization for text watermarks using OS fonts | Apache-2.0 | Yes |
 
 ## Active Frontend Dependencies (`package.json`)
 

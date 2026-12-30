@@ -75,6 +75,20 @@ pub fn run() {
             commands::pdf::pdf_unlock,
             commands::pdf::pdf_repair,
             commands::pdf::pdf_ocr,
+            commands::images::img_inspect,
+            commands::images::img_preview,
+            commands::images::img_compare,
+            commands::images::img_convert_batch,
+            commands::images::img_compress_batch,
+            commands::images::img_resize_batch,
+            commands::images::img_edit,
+            commands::images::img_watermark_text_batch,
+            commands::images::img_watermark_image_batch,
+            commands::images::img_strip_metadata,
+            commands::images::img_extract_gif_frames,
+            commands::images::img_create_ico,
+            commands::images::img_create_contact_sheet,
+            commands::images::img_add_border,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FileKit");

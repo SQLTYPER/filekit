@@ -21,7 +21,15 @@ Honest status of every module and capability as of **Phase 2 (PDF Toolkit)**.
 | **PDF — Signature Field Inspection** | Partial | Reads `/Type /Sig` metadata only; cryptographic X.509 verification not yet supported |
 | **PDF — Digital Signing (PKCS#7/X.509)** | Unsupported | Not implemented in Phase 2 |
 | **PDF — Scanned PDF OCR** | Optional Engine | Works locally when `tesseract` is installed on PATH |
-| Image Toolkit | Planned (Phase 3) | Scoped UI placeholder only |
+| **Image — Batch convert (PNG/JPG/WebP/BMP/TIFF/GIF/ICO)** | Implemented | Preserves alpha where supported & animated GIF→GIF frames |
+| **Image — Compress & target KB search** | Implemented | Honest `targetMet` check (lossy tuning for JPEG) |
+| **Image — Batch resize (Fit/Fill/Stretch, %, no-upscale)** | Implemented | Lanczos3 resampling |
+| **Image — Edit (crop, rotate, flip, tonal, blur, sharpen, border)** | Implemented | Real-time preview synced with Rust export |
+| **Image — Batch text & image watermarks** | Implemented | `ab_glyph` OS TrueType font + PNG/logo overlay |
+| **Image — EXIF/GPS inspection & lossless strip** | Implemented | `kamadak-exif` read + `img-parts` strip with post-write verification |
+| **Image — Pixel-level compare & heatmap** | Implemented | MAE, RMSE, % pixels differing, max channel delta |
+| **Image — Animated GIF frames, multi-res ICO, contact sheet** | Implemented | Pure Rust |
+| **Image — Lossy WebP & selective GPS-only EXIF rewrite** | Unsupported | Pure-Rust `image-webp` encodes lossless; stripping removes full EXIF container losslessly |
 | Archive Toolkit | Planned (Phase 4) | Scoped UI placeholder only |
 | File Management Toolkit | Planned (Phase 4) | Scoped UI placeholder only |
 | Document Toolkit | Planned (Phase 5) | Scoped UI placeholder only |

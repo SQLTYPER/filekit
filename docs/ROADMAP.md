@@ -25,8 +25,11 @@ All toolkits process files locally in Rust using the shared Phase 1 processing e
 - Optional local Tesseract OCR integration (renders via `hayro` into isolated temp dir).
 - Explicit gaps documented: cryptographic X.509 signing/verification and lossy image-stream downsampling are not yet implemented.
 
-## Phase 3 — Image Toolkit
-- Convert, compress, resize, crop, rotate, flip, watermark, EXIF inspection/removal, batch pipeline, before/after preview.
+## Phase 3 — Image Toolkit — Complete
+- Pure-Rust engine using `image` v0.25 (+ `ico`), `kamadak-exif` v0.6, `img-parts` v0.4, and `ab_glyph` v0.2.
+- Batch conversion across PNG/JPG/WebP/BMP/TIFF/GIF (preserves animation)/ICO, alpha handling, compression with honest target KB binary search.
+- Batch resizing (px/%, Fit/Fill/Stretch, aspect lock, no-upscale), editing (crop, rotate, flip, brightness, contrast, saturation, exposure, grayscale, blur, sharpen, borders) with real-time preview.
+- Batch text & image watermarks, EXIF/GPS inspection & lossless verified container stripping, pixel-level comparison heatmap, GIF frame extraction, multi-resolution ICO, and contact sheet/collage builder.
 
 ## Phase 4 — Archive & File Management Toolkits
 - ZIP / 7Z / TAR / GZ / BZ2 / XZ inspection, creation, extraction, integrity testing, password support, zip-slip protection.
