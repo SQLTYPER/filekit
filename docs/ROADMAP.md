@@ -15,10 +15,15 @@ All toolkits process files locally in Rust using the shared Phase 1 processing e
 - Added passive optional engine detection (`FFmpeg`, `Tesseract OCR`) and safe non-shell `reveal_in_explorer`.
 - Expanded frontend navigation to all 14 sections (10 toolkits), multi-file import, selective Liquid Glass floating header/palette tokens, `Ctrl+K` Command Palette, Dashboard queue summary, Recent processing history, and `tauri-plugin-store`-backed workspace lists.
 
-## Phase 2 — PDF Toolkit
-- Organization (merge, split, extract, delete, reorder, rotate, duplicate, insert).
-- Compression & optimization with before/after sizes.
-- Conversion, editing utilities, metadata, protection, signatures, and thumbnail view.
+## Phase 2 — PDF Toolkit — Complete
+- Pure-Rust PDF engine using `lopdf` v0.48, `hayro` v0.10, `hayro-syntax` v0.10, `image` v0.25, and `base64` v0.22.
+- Organization: merge, split, extract, delete, reorder, rotate, duplicate with drag-and-drop thumbnail grid.
+- Conversion: PDF → PNG/JPG (DPI & quality), Images → PDF (fit/A4/Letter, RGBA flattening), PDF → text.
+- Optimization: structural prune/compress with honest before/after byte report.
+- Editing: metadata editor, watermark (opacity/angle/size), page numbers, headers/footers, sticky-note text annotations.
+- Security & repair: AES-256 V5 protect/unlock (CSPRNG key, `load_with_password`), structural repair, PDF comparison, signature field inspection.
+- Optional local Tesseract OCR integration (renders via `hayro` into isolated temp dir).
+- Explicit gaps documented: cryptographic X.509 signing/verification and lossy image-stream downsampling are not yet implemented.
 
 ## Phase 3 — Image Toolkit
 - Convert, compress, resize, crop, rotate, flip, watermark, EXIF inspection/removal, batch pipeline, before/after preview.
