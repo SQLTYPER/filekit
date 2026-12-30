@@ -47,8 +47,11 @@ All toolkits process files locally in Rust using the shared Phase 1 processing e
 ## Phase 6 — Developer Toolkit
 - JSON/XML/CSV format & validate, Base64/URL/HTML/Hex encode/decode, MD5/SHA-1/SHA-256/SHA-512 hashes, text transforms, UUID, Regex, JWT, timestamp, color converters.
 
-## Phase 7 — Audio & Video Toolkit
-- Optional local FFmpeg integration (post-license review) for video/audio conversion, compression, trimming, extraction, merging, and stream inspection.
+## Phase 7 — Audio & Video Toolkit — Complete
+- Safe non-shell FFmpeg/FFprobe engine (`services/media/{mod,engine,probe,video,audio}.rs`) with custom executable path validation in Settings, encoder probing, GPLv3 license disclosure, streaming `-progress pipe:1` parsing, cooperative child-process cancellation, and atomic temp-file finalization.
+- Video: convert (`mp4`/`mkv`/`mov`/`avi`/`webm`/`gif`/`mpeg`/`ts`/`3gp`), compress presets, trim, rotate, flip, crop, speed, remove/replace audio, merge, split, frame snapshot PNG, palette-optimized GIF creator, subtitle inspect/extract (`srt`/`ass`/`vtt`)/mux/strip.
+- Audio: convert (`mp3`/`wav`/`flac`/`aac`/`m4a`/`ogg`/`opus`/`wma`/`aiff`) with lossless/lossy labels, trim, merge (differing sample rates), split, normalize/volume/fade/speed/reverse/silence-trim, metadata editor & stripper.
+- Verified with real synthetic `lavfi` test media (40/40 Rust tests passing). Local `media-src blob:` CSP enabled; rich in-app waveform/video player scheduled for Phase 9 polish.
 
 ## Phase 8 — OCR & Advanced Toolkits
 - Optional local Tesseract OCR for images and scanned PDFs, structured exports.

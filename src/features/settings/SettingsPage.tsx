@@ -21,7 +21,9 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/hooks/useTheme";
 import { openOutputDirectoryPicker } from "@/services/fileService";
+import { mediaEngineStatus, mediaSetEnginePaths, pickExecutable } from "@/services/mediaService";
 import { getAppInfo, getOptionalDependencies, isNativeRuntime } from "@/services/native";
+import type { MediaEngineStatus } from "@/types/media";
 import {
   cleanupTempStorage,
   getTempStorageInfo,
@@ -58,6 +60,8 @@ export function SettingsPage() {
   const [storageError, setStorageError] = useState<string | null>(null);
   const [isCleaning, setIsCleaning] = useState(false);
   const [dirFeedback, setDirFeedback] = useState<string | null>(null);
+  const [mediaStatus, setMediaStatus] = useState<MediaEngineStatus | null>(null);
+  const [mediaFeedback, setMediaFeedback] = useState<string | null>(null);
 
   const refreshStorage = useCallback(async () => {
     try {
@@ -74,8 +78,11 @@ export function SettingsPage() {
   useEffect(() => {
     void getAppInfo().then(setAppInfo);
     void getOptionalDependencies().then(setDependencies);
+    if (native) {
+      void mediaEngineStatus().then(setMediaStatus).catch(() => {});
+    }
     void refreshStorage();
-  }, [refreshStorage]);
+  }, [native, refreshStorage]);
 
   // Keep the Rust window-exit cleanup flag synchronized with persisted user preference.
   useEffect(() => {
@@ -315,6 +322,58 @@ export function SettingsPage() {
               </Badge>
             </div>
           ))}
+          {native && (
+            <div className="space-y-2 rounded-lg border border-border-subtle bg-inset/60 p-3.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium text-text-primary">External Media Engine (FFmpeg / FFprobe)</p>
+                  <p className="text-text-secondary">
+                    {mediaStatus?.ffmpegVersion ?? "Not detected — configure custom paths to local binaries."}
+                  </p>
+                  {mediaStatus?.ffmpegLicenseNote && (
+                    <p className="mt-0.5 text-[11px] text-text-muted">{mediaStatus.ffmpegLicenseNote}</p>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      void pickExecutable("Select ffmpeg.exe").then((ff) => {
+                        if (!ff) return;
+                        void mediaSetEnginePaths(ff, mediaStatus?.ffprobePath ?? null)
+                          .then((next) => {
+                            setMediaStatus(next);
+                            setMediaFeedback("Validated and saved FFmpeg executable path.");
+                          })
+                          .catch((err) => setMediaFeedback(String(err)));
+                      });
+                    }}
+                  >
+                    Set ffmpeg.exe
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      void pickExecutable("Select ffprobe.exe").then((fp) => {
+                        if (!fp) return;
+                        void mediaSetEnginePaths(mediaStatus?.ffmpegPath ?? null, fp)
+                          .then((next) => {
+                            setMediaStatus(next);
+                            setMediaFeedback("Validated and saved FFprobe executable path.");
+                          })
+                          .catch((err) => setMediaFeedback(String(err)));
+                      });
+                    }}
+                  >
+                    Set ffprobe.exe
+                  </Button>
+                </div>
+              </div>
+              {mediaFeedback && <p className="text-[11px] text-accent">{mediaFeedback}</p>}
+            </div>
+          )}
         </CardContent>
       </Card>
 

@@ -47,5 +47,10 @@ Honest status of every module and capability as of **Phase 2 (PDF Toolkit)**.
 | **Document — Presentations (PPTX inspect, notes, media extract, TXT/MD/PDF export)** | Implemented | No slide editing, animations, or visual layout rendering |
 | **Document — Legacy DOC binary / PDF→DOCX / full RTF styling** | Unsupported | Not implemented in pure Rust; honestly reported |
 | Developer Toolkit | Planned (Phase 6) | Scoped UI placeholder only |
-| Audio & Video Toolkit | Planned (Phase 7) | Scoped UI placeholder only |
+| **Media — Engine (FFmpeg / FFprobe detection, custom path, license info)** | Implemented | Zero-shell execution, `-progress pipe:1`, cancel kills child process |
+| **Media — Video convert/compress (MP4/MKV/MOV/AVI/WebM/GIF/MPEG/TS/3GP)** | Implemented | Presets (`high`/`balanced`/`small`), CRF/FPS/height, honest size report |
+| **Media — Video edit (trim, rotate, flip, crop, speed, audio replace/remove)** | Implemented | Plus merge, split, frame PNG snapshot, palette-optimized GIF creator |
+| **Media — Subtitles (inspect, extract SRT/ASS/VTT, mux external, strip)** | Implemented | Via FFprobe + FFmpeg copy/mov_text |
+| **Media — Audio suite (MP3/WAV/FLAC/AAC/M4A/OGG/Opus/WMA/AIFF)** | Implemented | Convert, lossless/lossy labels, trim, merge differing rates, split, effects, tags |
+| **Media — Built-in video/audio waveform player & batch queue retry UI** | Partial / Pending | Local `media-src blob:` CSP enabled; full player/waveform pending Phase 9 |
 | OCR & Extraction / Advanced Toolkits | Planned (Phase 8) | Scoped UI placeholder only |

@@ -54,4 +54,4 @@ Every dependency is reviewed for offline operation, Windows compatibility, licen
 | 4 | Archives | `zip`, `tar`, `flate2`, `bzip2`, `xz2`, `sevenz-rust` | Enforced via `validate_relative_entry_path` |
 | 5 | Documents | `pulldown-cmark`, `quick-xml`, `csv` | Pure Rust parsers |
 | 6 | Developer | `sha2`, `sha1`, `md-5`, `hex`, `regex`, `qrcode` | Local RustCrypto & formatters |
-| 7 | Audio & Video | External `FFmpeg` (optional PATH engine) | Not bundled until license/patent review is finalized |
+| 7 | Audio & Video | External `FFmpeg` + `FFprobe` (user-installed or custom path) | Invoked safely via explicit arg arrays (zero shell). Tested local build: `N-127043` (`--enable-gpl --enable-version3`, GPLv3). Never bundled or redistributed by FileKit. |

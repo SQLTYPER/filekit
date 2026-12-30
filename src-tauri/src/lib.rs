@@ -26,6 +26,7 @@ pub fn run() {
 
             app.manage(temp_service);
             app.manage(processing_registry);
+            app.manage(services::media::MediaEngineConfig::default());
 
             Ok(())
         })
@@ -133,6 +134,24 @@ pub fn run() {
             commands::documents::doc_csv_preview,
             commands::documents::doc_read_text_file,
             commands::documents::doc_export_inspection_json,
+            commands::media::media_engine_status,
+            commands::media::media_set_engine_paths,
+            commands::media::media_probe,
+            commands::media::media_video_convert,
+            commands::media::media_video_compress,
+            commands::media::media_video_edit,
+            commands::media::media_video_merge,
+            commands::media::media_video_split,
+            commands::media::media_extract_frame,
+            commands::media::media_create_gif,
+            commands::media::media_extract_subtitle,
+            commands::media::media_add_or_strip_subtitles,
+            commands::media::media_replace_audio_track,
+            commands::media::media_audio_convert,
+            commands::media::media_audio_edit,
+            commands::media::media_audio_merge,
+            commands::media::media_audio_split,
+            commands::media::media_audio_update_metadata,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FileKit");
