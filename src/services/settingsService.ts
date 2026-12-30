@@ -28,6 +28,11 @@ function normalizeTheme(value: unknown): ThemePreference {
 function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSettings {
   return {
     theme: normalizeTheme(raw?.theme),
+    uiMode: raw?.uiMode === "advanced" ? "advanced" : "beginner",
+    onboardingComplete:
+      typeof raw?.onboardingComplete === "boolean"
+        ? raw.onboardingComplete
+        : DEFAULT_SETTINGS.onboardingComplete,
     defaultOutputDirectory:
       typeof raw?.defaultOutputDirectory === "string" && raw.defaultOutputDirectory.trim()
         ? raw.defaultOutputDirectory

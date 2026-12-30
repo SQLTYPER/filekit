@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import {
   Activity,
   Archive,
@@ -12,7 +13,9 @@ import {
   Image as ImageIcon,
   Layers,
   ScanText,
+  Search,
   ShieldCheck,
+  Sparkles,
   Star,
   Trash2,
   Type,
@@ -23,13 +26,16 @@ import { getRouteMeta } from "@/app/routes";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { EmptyState } from "@/components/common/EmptyState";
 import { FileDropZone } from "@/components/common/FileDropZone";
+import { OnboardingModal } from "@/components/common/OnboardingModal";
 import { PrivacyBadge } from "@/components/common/PrivacyBadge";
 import { SelectedFileCard } from "@/components/common/SelectedFileCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { searchActions } from "@/data/actionCatalog";
 import { useFileSelection } from "@/hooks/useFileSelection";
 import { useAppState } from "@/stores/appStore";
+import { useSettings } from "@/stores/settingsStore";
 import type { ToolkitId } from "@/types/navigation";
 import { formatRelativeTime } from "@/utils/format";
 
@@ -138,10 +144,19 @@ export function DashboardPage() {
     setDragOver,
   } = useFileSelection();
 
+  const { settings, isLoaded, updateSettings } = useSettings();
+  const [taskQuery, setTaskQuery] = useState("");
+  const [tourOpen, setTourOpen] = useState(false);
+
+  const matchingActions = useMemo(() => searchActions(taskQuery), [taskQuery]);
+  const showOnboarding = tourOpen || (isLoaded && !settings.onboardingComplete);
+
   return (
     <div className="mx-auto max-w-6xl space-y-7">
+      <OnboardingModal open={showOnboarding} onClose={() => setTourOpen(false)} />
+
       {/* Hero / Branding header */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border-default bg-surface p-6 shadow-sm sm:flex-row sm:items-center">
+      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border-default bg-surface/92 p-6 shadow-sm sm:flex-row sm:items-center">
         <div className="flex items-start gap-4">
           <BrandLogo className="mt-0.5 h-11 w-11" />
           <div className="min-w-0">
@@ -154,18 +169,98 @@ export function DashboardPage() {
                 Welcome to FileKit
               </h1>
               <Badge variant="neutral" className="font-mono text-[11px]">
-                v0.1.0 · Phase 1 Engine
+                v0.9.0 · Local Engine
               </Badge>
             </div>
             <p className="mt-1 max-w-2xl text-sm text-text-secondary">
-              Every file. Every tool. One place. A privacy-first Windows utility workstation with a
-              unified local processing engine, content-based file detection, and zero cloud uploads.
+              Simple on the surface. Powerful underneath. Drop any file or search in plain English — everything runs privately on your device.
             </p>
           </div>
         </div>
-        <div className="shrink-0">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Interface mode"
+            className="inline-flex rounded-xl border border-border-default bg-inset p-0.5 text-xs"
+          >
+            {(["beginner", "advanced"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={settings.uiMode === mode}
+                onClick={() => void updateSettings({ uiMode: mode })}
+                className={
+                  settings.uiMode === mode
+                    ? "rounded-lg bg-surface px-2.5 py-1 font-medium text-text-primary shadow-sm"
+                    : "rounded-lg px-2.5 py-1 text-text-muted transition-colors hover:text-text-primary"
+                }
+              >
+                {mode === "beginner" ? "Beginner" : "Advanced"}
+              </button>
+            ))}
+          </div>
           <PrivacyBadge />
         </div>
+      </section>
+
+      {/* Task-oriented universal action search */}
+      <section aria-labelledby="task-search-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="task-search-heading" className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+            <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
+            What would you like to do today?
+          </h2>
+          <Button variant="ghost" size="sm" onClick={() => setTourOpen(true)}>
+            Quick tour
+          </Button>
+        </div>
+
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-muted"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={taskQuery}
+            onChange={(e) => setTaskQuery(e.target.value)}
+            placeholder='Try "compress a PDF", "convert image to WebP", "unzip", or "make a QR code"…'
+            aria-label="Search tasks in plain English"
+            className="h-11 w-full rounded-xl border border-border-default bg-surface/95 pr-4 pl-10 text-sm text-text-primary shadow-sm placeholder:text-text-muted focus:border-accent focus:outline-none"
+          />
+        </div>
+
+        {matchingActions.length === 0 ? (
+          <p className="rounded-xl border border-border-subtle bg-inset/50 px-4 py-3 text-xs text-text-muted">
+            No matching implemented tool found for &ldquo;{taskQuery}&rdquo;. Try simpler words like PDF, image, ZIP, video, QR, or duplicate.
+          </p>
+        ) : (
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {matchingActions.slice(0, 6).map((action) => (
+              <button
+                key={action.id}
+                type="button"
+                onClick={() => navigate(action.toolkitId)}
+                className="group flex flex-col justify-between rounded-xl border border-border-subtle bg-surface/90 p-3.5 text-left transition-colors hover:border-accent/40 hover:bg-surface-hover"
+              >
+                <div className="flex w-full items-start justify-between gap-2">
+                  <span className="text-xs font-semibold text-text-primary">{action.label}</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                    aria-hidden="true"
+                  />
+                </div>
+                <p className="mt-1 text-[11px] leading-snug text-text-secondary">
+                  {action.description}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
+                  <Badge variant="accent">{action.toolkitLabel}</Badge>
+                  <span className="text-text-muted">{action.formats}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Unified multi-file import workspace */}
@@ -234,8 +329,7 @@ export function DashboardPage() {
                 <div>
                   <p className="text-sm font-medium text-text-primary">Queue is idle</p>
                   <p className="text-xs text-text-secondary">
-                    The unified Rust processing engine, cancellation tokens, and history store are
-                    active. Toolkit engines arrive starting in Phase 2 (PDF).
+                    9 local toolkits are ready. Active jobs keep running while you switch pages — open Queue in the top bar anytime.
                   </p>
                 </div>
               </div>

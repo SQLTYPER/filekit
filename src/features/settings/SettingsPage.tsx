@@ -13,6 +13,7 @@ import {
   Sun,
   Trash2,
 } from "lucide-react";
+import { HelpTip } from "@/components/common/HelpTip";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -160,6 +161,44 @@ export function SettingsPage() {
           {settingsError}
         </p>
       )}
+
+      {/* Interface Mode & Welcome Guide */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-text-primary">Interface Mode</h2>
+              <p className="text-xs text-text-secondary">
+                Choose clean recommended defaults or full technical controls. Nothing is ever removed.
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                void updateSettings({ onboardingComplete: false });
+              }}
+            >
+              Replay welcome guide
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-2 text-xs">
+          {(["beginner", "advanced"] as const).map((mode) => (
+            <Button
+              key={mode}
+              size="sm"
+              variant={settings.uiMode === mode ? "primary" : "secondary"}
+              onClick={() => void updateSettings({ uiMode: mode })}
+            >
+              {mode === "beginner" ? "Beginner mode (guided defaults)" : "Advanced mode (full controls)"}
+            </Button>
+          ))}
+          <span className="ml-2 inline-flex items-center gap-1 text-text-muted">
+            Key terms: <HelpTip term="Lossless" /> <HelpTip term="Metadata" /> <HelpTip term="DPI" /> <HelpTip term="Bitrate" />
+          </span>
+        </CardContent>
+      </Card>
 
       {/* Appearance */}
       <Card>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, ArrowRight, FileText, Moon, Search, Star, Sun, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { ROUTES } from "@/app/routes";
+import { ACTION_CATALOG } from "@/data/actionCatalog";
 import { useTheme } from "@/hooks/useTheme";
 import { cleanupTempStorage } from "@/services/storageService";
 import { useAppState } from "@/stores/appStore";
@@ -109,7 +110,16 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
       },
     }));
 
-    return [...navItems, ...quickItems, ...recentItems];
+    const taskItems: PaletteAction[] = ACTION_CATALOG.map((action) => ({
+      id: `task-${action.id}`,
+      label: action.label,
+      description: `${action.description} (${action.formats})`,
+      group: action.toolkitLabel,
+      keywords: [...action.synonyms, action.formats, action.toolkitLabel],
+      onSelect: () => navigate(action.toolkitId),
+    }));
+
+    return [...navItems, ...taskItems, ...quickItems, ...recentItems];
   }, [
     clearSelectedFiles,
     favourites,
