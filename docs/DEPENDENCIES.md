@@ -20,6 +20,11 @@ Every dependency is reviewed for offline operation, Windows compatibility, licen
 | `kamadak-exif` v0.6 | Pure-Rust EXIF & GPS metadata reading | BSD-2-Clause | Yes |
 | `img-parts` v0.4 | Lossless container-level metadata stripping (JPEG/PNG/WebP) | MIT / Apache-2.0 | Yes |
 | `ab_glyph` v0.2 | Pure-Rust TrueType glyph rasterization for text watermarks using OS fonts | Apache-2.0 | Yes |
+| `zip` v9.10 (`aes-crypto, deflate-flate2-zlib-rs, time`) | ZIP creation/extraction/modification + WinZip AE-2 AES-256 encryption | MIT | Yes |
+| `sevenz-rust2` v0.30 (`aes256, compress, util`) | Pure-Rust 7Z inspection/extraction with AES-256 support | Apache-2.0 | Yes |
+| `tar` v0.4 + `flate2` v1.2 + `bzip2` v0.6 (`libbz2-rs-sys`) + `lzma-rust2` v0.27 | Pure-Rust TAR, GZ, BZ2, XZ archives (zero C deps) | MIT / Apache-2.0 | Yes |
+| `sha2` v0.11, `sha1` v0.11, `md-5` v0.11, `hex` v0.4 | Streaming cryptographic hashing & verification | MIT / Apache-2.0 | Yes |
+| `regex` v1.13 + `walkdir` v3.1 | Linear-time regex rename rules & symlink-safe traversal | MIT / Apache-2.0 | Yes |
 
 ## Active Frontend Dependencies (`package.json`)
 

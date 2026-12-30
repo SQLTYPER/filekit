@@ -30,8 +30,16 @@ Honest status of every module and capability as of **Phase 2 (PDF Toolkit)**.
 | **Image — Pixel-level compare & heatmap** | Implemented | MAE, RMSE, % pixels differing, max channel delta |
 | **Image — Animated GIF frames, multi-res ICO, contact sheet** | Implemented | Pure Rust |
 | **Image — Lossy WebP & selective GPS-only EXIF rewrite** | Unsupported | Pure-Rust `image-webp` encodes lossless; stripping removes full EXIF container losslessly |
-| Archive Toolkit | Planned (Phase 4) | Scoped UI placeholder only |
-| File Management Toolkit | Planned (Phase 4) | Scoped UI placeholder only |
+| **Archive — Inspect & Integrity (ZIP, 7Z, TAR, TAR.GZ/BZ2/XZ, GZ, BZ2, XZ)** | Implemented | Read-only stream verification & security audit |
+| **Archive — Safe Extract (all or selected, zip-slip/symlink/bomb guards)** | Implemented | Configurable size, file, entry, and depth limits |
+| **Archive — Create ZIP (AES-256), TAR, TAR.GZ, TAR.BZ2, TAR.XZ** | Implemented | Comments, excludes, compression level |
+| **Archive — Modify ZIP safely (copy-on-write)** | Implemented | Remove/rename/add entries into a new ZIP |
+| **Archive — RAR & ISO** | Unsupported | Excluded for licensing/library scope; not falsely advertised |
+| **File Mgmt — Batch Rename + Regex + Collision Guard + Undo** | Implemented | Live before/after preview |
+| **File Mgmt — Dry-Run Organizer (ext, type, created/mod month)** | Implemented | Copy default or explicit move |
+| **File Mgmt — Duplicate Finder (size bucket + streaming SHA-256)** | Implemented | Manual selection + confirmation required to delete |
+| **File Mgmt — Split & Join with SHA-256 Manifest** | Implemented | Detects missing or corrupted parts before output |
+| **File Mgmt — Hash/Verify, Copy/Move, Confirmed Delete, Folder Stats** | Implemented | MD5 / SHA-1 / SHA-256 / SHA-512; Recycle Bin crate omitted (unmaintained) |
 | Document Toolkit | Planned (Phase 5) | Scoped UI placeholder only |
 | Developer Toolkit | Planned (Phase 6) | Scoped UI placeholder only |
 | Audio & Video Toolkit | Planned (Phase 7) | Scoped UI placeholder only |

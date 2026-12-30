@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Every file. Every tool. One place. Privacy-first local desktop file utility."
 authors = ["FileKit Contributors"]
 edition = "2021"
-rust-version = "1.92"
+rust-version = "1.93"
 
 [lib]
 name = "filekit_lib"
@@ -29,6 +29,18 @@ base64 = "0.22"
 kamadak-exif = "0.6"
 img-parts = "0.4"
 ab_glyph = "0.2"
+zip = { version = "9.10", default-features = false, features = ["aes-crypto", "deflate-flate2-zlib-rs", "time"] }
+tar = "0.4"
+flate2 = "1.2"
+bzip2 = "0.6"
+lzma-rust2 = "0.27"
+sevenz-rust2 = { version = "0.30", default-features = false, features = ["aes256", "compress", "util"] }
+sha2 = "0.11"
+sha1 = "0.11"
+md-5 = "0.11"
+hex = "0.4"
+regex = "1.13"
+walkdir = "3.1"
 
 [profile.release]
 codegen-units = 1

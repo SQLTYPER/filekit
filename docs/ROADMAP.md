@@ -31,9 +31,10 @@ All toolkits process files locally in Rust using the shared Phase 1 processing e
 - Batch resizing (px/%, Fit/Fill/Stretch, aspect lock, no-upscale), editing (crop, rotate, flip, brightness, contrast, saturation, exposure, grayscale, blur, sharpen, borders) with real-time preview.
 - Batch text & image watermarks, EXIF/GPS inspection & lossless verified container stripping, pixel-level comparison heatmap, GIF frame extraction, multi-resolution ICO, and contact sheet/collage builder.
 
-## Phase 4 — Archive & File Management Toolkits
-- ZIP / 7Z / TAR / GZ / BZ2 / XZ inspection, creation, extraction, integrity testing, password support, zip-slip protection.
-- Bulk rename, batch organize, hash-verified duplicate detection, folder size analysis, split/join, Recycle Bin safe delete.
+## Phase 4 — Archive & File Management Toolkits — Complete
+- Pure-Rust Archive engine (`zip` v9.10, `sevenz-rust2` v0.30, `tar`, `flate2`, `bzip2`, `lzma-rust2`) with ZIP Slip, UNC/drive-letter, symlink, case-collision, and streaming bomb protections.
+- File Management engine (`sha2`, `sha1`, `md-5`, `hex`, `regex`, `walkdir`): batch rename + undo, dry-run organizer, SHA-256 duplicate finder, manifest-verified split/join, streaming hashes, copy/move/confirmed delete, folder analysis.
+- RAR, ISO, and Windows Recycle Bin (`trash` crate flagged unmaintained) honestly documented as unsupported.
 
 ## Phase 5 — Document Toolkit
 - DOCX / DOC / TXT / RTF / HTML / Markdown / ODT / CSV extraction, metrics, diff, conversion where locally supported.
