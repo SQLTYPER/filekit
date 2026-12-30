@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { motion } from "motion/react";
-import { useRef, useState, type ButtonHTMLAttributes, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent } from "react";
 import { cn } from "@/utils/cn";
 import { SPRING_ELASTIC } from "@/utils/motion";
 
@@ -57,6 +57,17 @@ export function Button({
 }: ButtonProps) {
   const [ripples, setRipples] = useState<Ripple[]>([]);
   const nextId = useRef(0);
+  const timersRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const t of timers) {
+        window.clearTimeout(t);
+      }
+      timers.clear();
+    };
+  }, []);
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     onPointerDown?.(event);
@@ -67,9 +78,11 @@ export function Button({
     const rSize = Math.max(rect.width, rect.height) * 0.75;
     const id = nextId.current++;
     setRipples((prev) => [...prev.slice(-2), { id, x, y, size: rSize }]);
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      timersRef.current.delete(timer);
       setRipples((prev) => prev.filter((r) => r.id !== id));
     }, 520);
+    timersRef.current.add(timer);
   };
 
   return (
