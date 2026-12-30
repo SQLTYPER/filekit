@@ -51,7 +51,7 @@ export interface ToolkitOperationSpec {
   name: string;
   description: string;
   acceptedExtensions: string[];
-  status: "planned";
+  status: "planned" | "available";
 }
 
 export interface ToolkitSpec {

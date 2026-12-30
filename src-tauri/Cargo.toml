@@ -47,6 +47,10 @@ rust_xlsxwriter = "0.107"
 pulldown-cmark = "0.13"
 csv = "1.4"
 encoding_rs = "0.8"
+qrcode = { version = "0.14", default-features = false, features = ["svg", "image"] }
+
+[dev-dependencies]
+rqrr = "0.10"
 
 [profile.release]
 codegen-units = 1

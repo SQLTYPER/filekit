@@ -31,6 +31,8 @@ Every dependency is reviewed for offline operation, Windows compatibility, licen
 | `pulldown-cmark` v0.13 | CommonMark parser for Markdown analysis & safe HTML generation (raw HTML stripped) | MIT | Yes |
 | `csv` v1.4 | Flexible streaming CSV/TSV reader & writer | Unlicense / MIT | Yes |
 | `encoding_rs` v0.8 | Character encoding conversion (UTF-8, Windows-1252, UTF-16LE/BE) | Apache-2.0 / MIT | Yes |
+| `qrcode` v0.14 (`svg, image`) | Pure-Rust local SVG & PNG QR code generation (zero network) | MIT / Apache-2.0 | Yes |
+| `rqrr` v0.10 *(dev-only)* | Independent local QR decoder used in automated tests | MIT | Yes |
 
 ## Active Frontend Dependencies (`package.json`)
 

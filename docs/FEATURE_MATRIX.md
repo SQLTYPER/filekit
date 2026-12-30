@@ -46,7 +46,12 @@ Honest status of every module and capability as of **Phase 2 (PDF Toolkit)**.
 | **Document — Text tools, line #s, UTF-8 check, encoding, sanitized Markdown + lint + HTML→MD** | Implemented | `encoding_rs` + `pulldown-cmark`; raw HTML stripped + `sandbox=""` iframe preview |
 | **Document — Presentations (PPTX inspect, notes, media extract, TXT/MD/PDF export)** | Implemented | No slide editing, animations, or visual layout rendering |
 | **Document — Legacy DOC binary / PDF→DOCX / full RTF styling** | Unsupported | Not implemented in pure Rust; honestly reported |
-| Developer Toolkit | Planned (Phase 6) | Scoped UI placeholder only |
+| **Developer — JSON Formatter & Validator (indent, minify, sort keys, line/col)** | Implemented | `serde_json`; file import & export, zero secret logging |
+| **Developer — Base64 (text & binary file up to 4 MiB, UTF-8 check)** | Implemented | `base64` v0.22; rejects invalid UTF-8 on text decode |
+| **Developer — URL Encode / Decode & Query Inspector** | Implemented | Pure Rust; distinguishes RFC-3986 `%20` vs form `+` |
+| **Developer — SHA-256 & SHA-512 Checksum Hashing & Verification** | Implemented | `sha2` streaming for files; batch hashing & digest compare |
+| **Developer — UUID v4 Generator & Validator (CSPRNG, bulk 1–1000)** | Implemented | `uuid` v1 (`v4`); copy one/all, export TXT/JSON |
+| **Developer — Local QR Code Generator (SVG & PNG, Wi-Fi/vCard)** | Implemented | `qrcode` v0.14; verified decodable by independent `rqrr` |
 | **Media — Engine (FFmpeg / FFprobe detection, custom path, license info)** | Implemented | Zero-shell execution, `-progress pipe:1`, cancel kills child process |
 | **Media — Video convert/compress (MP4/MKV/MOV/AVI/WebM/GIF/MPEG/TS/3GP)** | Implemented | Presets (`high`/`balanced`/`small`), CRF/FPS/height, honest size report |
 | **Media — Video edit (trim, rotate, flip, crop, speed, audio replace/remove)** | Implemented | Plus merge, split, frame PNG snapshot, palette-optimized GIF creator |

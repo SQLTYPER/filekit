@@ -44,8 +44,9 @@ All toolkits process files locally in Rust using the shared Phase 1 processing e
 - Text stats & transforms, file loader + UTF-8 check, line-number gutter, encoding converter (UTF-8, Windows-1252, UTF-16LE/BE), sanitized CommonMark Markdown preview (`sandbox=""` iframe) + lint warnings + TOC/links/image refs + HTML→MD, unified read-only Document Inspector with JSON report & media export.
 - Honestly documented gaps: legacy binary `.doc`, `PDF→DOCX`, full PPTX slide editing/rendering, and high-fidelity Office→PDF without optional LibreOffice.
 
-## Phase 6 — Developer Toolkit
-- JSON/XML/CSV format & validate, Base64/URL/HTML/Hex encode/decode, MD5/SHA-1/SHA-256/SHA-512 hashes, text transforms, UUID, Regex, JWT, timestamp, color converters.
+## Phase 6 — Developer Toolkit — Complete
+- All 7 offline tools activated: JSON Formatter & Validator (2/4/tab/minify, sort keys, exact line/col errors), Base64 (text + 4 MiB file↔b64 with UTF-8 validation), URL Encode/Decode & Query Inspector (RFC-3986 vs form `+`), SHA-256 & SHA-512 text/batch streaming file hashing & verification, CSPRNG UUID v4 generator (bulk 1–1,000, TXT/JSON export, validator), and local QR Code Generator (`qrcode` v0.14 SVG/PNG, Wi-Fi/vCard presets, verified by independent `rqrr` decoder).
+- Strict privacy: zero network calls, zero telemetry, zero secret persistence/logging.
 
 ## Phase 7 — Audio & Video Toolkit — Complete
 - Safe non-shell FFmpeg/FFprobe engine (`services/media/{mod,engine,probe,video,audio}.rs`) with custom executable path validation in Settings, encoder probing, GPLv3 license disclosure, streaming `-progress pipe:1` parsing, cooperative child-process cancellation, and atomic temp-file finalization.

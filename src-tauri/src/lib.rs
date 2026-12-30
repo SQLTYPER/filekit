@@ -152,6 +152,22 @@ pub fn run() {
             commands::media::media_audio_merge,
             commands::media::media_audio_split,
             commands::media::media_audio_update_metadata,
+            commands::developer::dev_format_json,
+            commands::developer::dev_validate_json,
+            commands::developer::dev_base64_encode_text,
+            commands::developer::dev_base64_decode_text,
+            commands::developer::dev_base64_encode_file,
+            commands::developer::dev_base64_decode_to_file,
+            commands::developer::dev_url_encode,
+            commands::developer::dev_url_decode,
+            commands::developer::dev_parse_url_query,
+            commands::developer::dev_hash_text,
+            commands::developer::dev_hash_files,
+            commands::developer::dev_generate_uuids,
+            commands::developer::dev_validate_uuid,
+            commands::developer::dev_generate_qr,
+            commands::developer::dev_export_qr,
+            commands::developer::dev_export_text_output,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FileKit");
