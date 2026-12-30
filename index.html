@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("filekit.theme");
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) {
+            if (stored === "light" || stored === "dark") {
+              meta.content = stored;
+            } else {
+              meta.content = "light dark";
+            }
+          }
+        } catch (e) {
+          /* Ignore storage errors */
+        }
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/filekit-icon.svg" />
+    <title>FileKit — Every file. Every tool. One place.</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

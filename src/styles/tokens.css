@@ -1,0 +1,191 @@
+/* FileKit — Premium Graphite Design Tokens
+ * Structured with CSS variables & light-dark() so the visual layer
+ * can later evolve to Liquid Glass without rewriting feature components.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Raw surface tokens */
+  --fk-bg-app-light: #f3f5f8;
+  --fk-bg-app-dark: #111318;
+  --fk-bg-sidebar-light: #e9eef4;
+  --fk-bg-sidebar-dark: #151820;
+  --fk-bg-surface-light: #ffffff;
+  --fk-bg-surface-dark: #1a1e27;
+  --fk-bg-surface-hover-light: #f0f4f9;
+  --fk-bg-surface-hover-dark: #212632;
+  --fk-bg-surface-active-light: #e5ecf5;
+  --fk-bg-surface-active-dark: #262c3a;
+  --fk-bg-inset-light: #edf1f6;
+  --fk-bg-inset-dark: #0e1015;
+
+  /* Borders */
+  --fk-border-subtle-light: rgba(15, 23, 42, 0.08);
+  --fk-border-subtle-dark: rgba(255, 255, 255, 0.06);
+  --fk-border-default-light: rgba(15, 23, 42, 0.14);
+  --fk-border-default-dark: rgba(255, 255, 255, 0.1);
+  --fk-border-strong-light: rgba(15, 23, 42, 0.28);
+  --fk-border-strong-dark: rgba(255, 255, 255, 0.2);
+
+  /* Text (WCAG AA compliant contrast on surfaces) */
+  --fk-text-primary-light: #111827;
+  --fk-text-primary-dark: #eceff4;
+  --fk-text-secondary-light: #475569;
+  --fk-text-secondary-dark: #a6b1c2;
+  --fk-text-muted-light: #5c6b80;
+  --fk-text-muted-dark: #8793a8;
+
+  /* Accents — cool blue primary, subtle violet secondary */
+  --fk-accent-light: #2563eb;
+  --fk-accent-dark: #5ea0ff;
+  --fk-accent-hover-light: #1d4ed8;
+  --fk-accent-hover-dark: #7ab1ff;
+  --fk-accent-soft-light: rgba(37, 99, 235, 0.1);
+  --fk-accent-soft-dark: rgba(94, 160, 255, 0.13);
+  --fk-accent-border-light: rgba(37, 99, 235, 0.3);
+  --fk-accent-border-dark: rgba(94, 160, 255, 0.32);
+
+  --fk-violet-light: #6d58e6;
+  --fk-violet-dark: #9c8eff;
+  --fk-violet-soft-light: rgba(109, 88, 230, 0.1);
+  --fk-violet-soft-dark: rgba(156, 142, 255, 0.13);
+
+  /* Semantic states */
+  --fk-success-light: #047857;
+  --fk-success-dark: #4ade80;
+  --fk-success-soft-light: rgba(4, 120, 87, 0.09);
+  --fk-success-soft-dark: rgba(74, 222, 128, 0.11);
+  --fk-warning-light: #b45309;
+  --fk-warning-dark: #fbbf24;
+  --fk-warning-soft-light: rgba(180, 83, 9, 0.1);
+  --fk-warning-soft-dark: rgba(251, 191, 36, 0.12);
+  --fk-danger-light: #b91c1c;
+  --fk-danger-dark: #f87171;
+  --fk-danger-soft-light: rgba(185, 28, 28, 0.09);
+  --fk-danger-soft-dark: rgba(248, 113, 113, 0.12);
+
+  /* Adaptive semantic aliases (fallback defaults for pre-light-dark engines) */
+  --bg-app: var(--fk-bg-app-dark);
+  --bg-sidebar: var(--fk-bg-sidebar-dark);
+  --bg-surface: var(--fk-bg-surface-dark);
+  --bg-surface-hover: var(--fk-bg-surface-hover-dark);
+  --bg-surface-active: var(--fk-bg-surface-active-dark);
+  --bg-inset: var(--fk-bg-inset-dark);
+
+  --border-subtle: var(--fk-border-subtle-dark);
+  --border-default: var(--fk-border-default-dark);
+  --border-strong: var(--fk-border-strong-dark);
+
+  --text-primary: var(--fk-text-primary-dark);
+  --text-secondary: var(--fk-text-secondary-dark);
+  --text-muted: var(--fk-text-muted-dark);
+
+  --accent: var(--fk-accent-dark);
+  --accent-hover: var(--fk-accent-hover-dark);
+  --accent-soft: var(--fk-accent-soft-dark);
+  --accent-border: var(--fk-accent-border-dark);
+  --accent-contrast: #0b1220;
+
+  --violet: var(--fk-violet-dark);
+  --violet-soft: var(--fk-violet-soft-dark);
+
+  --success: var(--fk-success-dark);
+  --success-soft: var(--fk-success-soft-dark);
+  --warning: var(--fk-warning-dark);
+  --warning-soft: var(--fk-warning-soft-dark);
+  --danger: var(--fk-danger-dark);
+  --danger-soft: var(--fk-danger-soft-dark);
+
+  /* Elevation & Glass-ready hooks */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --surface-blur: none;
+
+  /* Geometry */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --sidebar-width: 244px;
+  --topbar-height: 52px;
+  --statusbar-height: 30px;
+
+  /* Typography — strictly local system fonts, zero remote requests */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  /* Scrollbars */
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(135, 147, 168, 0.45);
+}
+
+/* Honor explicit <meta name="color-scheme"> override from Settings */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg-app: light-dark(var(--fk-bg-app-light), var(--fk-bg-app-dark));
+    --bg-sidebar: light-dark(var(--fk-bg-sidebar-light), var(--fk-bg-sidebar-dark));
+    --bg-surface: light-dark(var(--fk-bg-surface-light), var(--fk-bg-surface-dark));
+    --bg-surface-hover: light-dark(var(--fk-bg-surface-hover-light), var(--fk-bg-surface-hover-dark));
+    --bg-surface-active: light-dark(var(--fk-bg-surface-active-light), var(--fk-bg-surface-active-dark));
+    --bg-inset: light-dark(var(--fk-bg-inset-light), var(--fk-bg-inset-dark));
+
+    --border-subtle: light-dark(var(--fk-border-subtle-light), var(--fk-border-subtle-dark));
+    --border-default: light-dark(var(--fk-border-default-light), var(--fk-border-default-dark));
+    --border-strong: light-dark(var(--fk-border-strong-light), var(--fk-border-strong-dark));
+
+    --text-primary: light-dark(var(--fk-text-primary-light), var(--fk-text-primary-dark));
+    --text-secondary: light-dark(var(--fk-text-secondary-light), var(--fk-text-secondary-dark));
+    --text-muted: light-dark(var(--fk-text-muted-light), var(--fk-text-muted-dark));
+
+    --accent: light-dark(var(--fk-accent-light), var(--fk-accent-dark));
+    --accent-hover: light-dark(var(--fk-accent-hover-light), var(--fk-accent-hover-dark));
+    --accent-soft: light-dark(var(--fk-accent-soft-light), var(--fk-accent-soft-dark));
+    --accent-border: light-dark(var(--fk-accent-border-light), var(--fk-accent-border-dark));
+    --accent-contrast: light-dark(#ffffff, #0b1220);
+
+    --violet: light-dark(var(--fk-violet-light), var(--fk-violet-dark));
+    --violet-soft: light-dark(var(--fk-violet-soft-light), var(--fk-violet-soft-dark));
+
+    --success: light-dark(var(--fk-success-light), var(--fk-success-dark));
+    --success-soft: light-dark(var(--fk-success-soft-light), var(--fk-success-soft-dark));
+    --warning: light-dark(var(--fk-warning-light), var(--fk-warning-dark));
+    --warning-soft: light-dark(var(--fk-warning-soft-light), var(--fk-warning-soft-dark));
+    --danger: light-dark(var(--fk-danger-light), var(--fk-danger-dark));
+    --danger-soft: light-dark(var(--fk-danger-soft-light), var(--fk-danger-soft-dark));
+
+    --shadow-sm: light-dark(0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(0, 0, 0, 0.25));
+    --shadow-md: light-dark(0 8px 24px rgba(15, 23, 42, 0.08), 0 10px 28px rgba(0, 0, 0, 0.34));
+    --scrollbar-thumb: light-dark(rgba(71, 85, 105, 0.42), rgba(148, 163, 184, 0.38));
+  }
+}
+
+/* Windows Forced Colors (High Contrast) support */
+@media (forced-colors: active) {
+  :root {
+    --bg-app: Canvas;
+    --bg-sidebar: Canvas;
+    --bg-surface: Canvas;
+    --bg-surface-hover: Canvas;
+    --bg-surface-active: Highlight;
+    --bg-inset: Canvas;
+    --border-subtle: CanvasText;
+    --border-default: CanvasText;
+    --border-strong: CanvasText;
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-muted: GrayText;
+    --accent: Highlight;
+    --accent-contrast: HighlightText;
+    --shadow-sm: none;
+    --shadow-md: none;
+  }
+}

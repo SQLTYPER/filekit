@@ -1,0 +1,61 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Sidebar } from "@/components/layout/Sidebar";
+import { StatusBar } from "@/components/layout/StatusBar";
+import { TitleBar } from "@/components/layout/TitleBar";
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [mobileMenuOpen]);
+
+  return (
+    <div className="flex h-full w-full overflow-hidden bg-app text-text-primary">
+      <a
+        href="#main-content"
+        className="visually-hidden fixed top-3 left-3 z-50 rounded-lg bg-accent px-3 py-2 text-xs font-medium text-accent-contrast shadow-md"
+      >
+        Skip to main content
+      </a>
+
+      {/* Persistent desktop sidebar */}
+      <div className="hidden h-full lg:block">
+        <Sidebar />
+      </div>
+
+      {/* Collapsible mobile/narrow-window drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative z-10 h-full shadow-md">
+            <Sidebar onNavigate={() => setMobileMenuOpen(false)} />
+          </div>
+        </div>
+      )}
+
+      {/* Main workspace column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TitleBar
+          mobileMenuOpen={mobileMenuOpen}
+          onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
+        />
+        <main id="main-content" className="fk-scroll flex-1 px-5 py-6 lg:px-8 lg:py-7">
+          {children}
+        </main>
+        <StatusBar />
+      </div>
+    </div>
+  );
+}

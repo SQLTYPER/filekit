@@ -1,0 +1,77 @@
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { ErrorBoundary } from "@/app/ErrorBoundary";
+import { AppShell } from "@/components/layout/AppShell";
+import { ArchiveToolkitPage } from "@/features/archives/ArchiveToolkitPage";
+import { DashboardPage } from "@/features/dashboard/DashboardPage";
+import { DeveloperToolkitPage } from "@/features/developer/DeveloperToolkitPage";
+import { DocumentToolkitPage } from "@/features/documents/DocumentToolkitPage";
+import { FavouritesPage } from "@/features/favourites/FavouritesPage";
+import { ImageToolkitPage } from "@/features/images/ImageToolkitPage";
+import { InspectorPage } from "@/features/inspector/InspectorPage";
+import { PdfToolkitPage } from "@/features/pdf/PdfToolkitPage";
+import { RecentPage } from "@/features/recent/RecentPage";
+import { SettingsPage } from "@/features/settings/SettingsPage";
+import { AppStateProvider, useAppState } from "@/stores/appStore";
+import { SettingsProvider } from "@/stores/settingsStore";
+import type { RouteId } from "@/types/navigation";
+
+function renderRoute(route: RouteId) {
+  switch (route) {
+    case "dashboard":
+      return <DashboardPage />;
+    case "recent":
+      return <RecentPage />;
+    case "favourites":
+      return <FavouritesPage />;
+    case "pdf":
+      return <PdfToolkitPage />;
+    case "images":
+      return <ImageToolkitPage />;
+    case "archives":
+      return <ArchiveToolkitPage />;
+    case "developer":
+      return <DeveloperToolkitPage />;
+    case "documents":
+      return <DocumentToolkitPage />;
+    case "inspector":
+      return <InspectorPage />;
+    case "settings":
+      return <SettingsPage />;
+  }
+}
+
+function WorkspaceRouter() {
+  const { activeRoute } = useAppState();
+
+  return (
+    <AppShell>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={activeRoute}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+        >
+          {renderRoute(activeRoute)}
+        </motion.div>
+      </AnimatePresence>
+    </AppShell>
+  );
+}
+
+export function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
+        <SettingsProvider>
+          <AppStateProvider>
+            <WorkspaceRouter />
+          </AppStateProvider>
+        </SettingsProvider>
+      </ErrorBoundary>
+    </MotionConfig>
+  );
+}
+
+export default App;
