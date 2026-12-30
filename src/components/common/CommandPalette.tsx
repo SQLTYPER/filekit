@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Moon, Search, Sun, Trash2 } from "lucide-react";
+import { Activity, ArrowRight, FileText, Moon, Search, Star, Sun, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { ROUTES } from "@/app/routes";
 import { useTheme } from "@/hooks/useTheme";
@@ -16,12 +16,14 @@ interface PaletteAction {
   onSelect: () => void;
 }
 
-export function CommandPalette() {
+export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
   const {
     commandPaletteOpen,
     setCommandPaletteOpen,
     navigate,
     selectedFiles,
+    recentFiles,
+    favourites,
     clearSelectedFiles,
     recordActivity,
   } = useAppState();
@@ -32,16 +34,31 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const actions = useMemo<PaletteAction[]>(() => {
-    const navItems: PaletteAction[] = ROUTES.map((route) => ({
-      id: `nav-${route.id}`,
-      label: route.label,
-      description: route.description,
-      group: route.isToolkit ? "Toolkits" : "Navigation",
-      keywords: route.keywords,
-      onSelect: () => navigate(route.id),
-    }));
+    const navItems: PaletteAction[] = ROUTES.map((route) => {
+      const fav = route.isToolkit && favourites.includes(route.id as typeof favourites[number]);
+      return {
+        id: `nav-${route.id}`,
+        label: route.label,
+        description: route.description,
+        group: fav ? "Favourite" : route.isToolkit ? "Toolkits" : "Navigation",
+        keywords: [...route.keywords, ...(fav ? ["favourite", "pinned", "star"] : [])],
+        onSelect: () => navigate(route.id),
+      };
+    });
 
     const quickItems: PaletteAction[] = [
+      ...(onOpenQueue
+        ? [
+            {
+              id: "action-open-queue",
+              label: "Open Processing Queue",
+              description: "Inspect active jobs, progress, cancellations, and history.",
+              group: "Actions",
+              keywords: ["queue", "jobs", "progress", "cancel", "history"],
+              onSelect: () => onOpenQueue(),
+            },
+          ]
+        : []),
       {
         id: "action-toggle-theme",
         label: `Switch to ${resolvedTheme === "dark" ? "Light" : "Dark"} theme`,
@@ -79,8 +96,30 @@ export function CommandPalette() {
       });
     }
 
-    return [...navItems, ...quickItems];
-  }, [clearSelectedFiles, navigate, recordActivity, resolvedTheme, selectedFiles.length, setTheme]);
+    const recentItems: PaletteAction[] = recentFiles.slice(0, 6).map((f) => ({
+      id: `recent-${f.id}`,
+      label: f.name,
+      description: `Recent file (${f.detection?.detectedKind ?? f.extension.toUpperCase()})`,
+      group: "Recent File",
+      keywords: [f.name, f.extension, "recent", "file"],
+      onSelect: () => {
+        const target = f.detection?.recommendedToolkits[0] ?? "inspector";
+        navigate(target);
+      },
+    }));
+
+    return [...navItems, ...quickItems, ...recentItems];
+  }, [
+    clearSelectedFiles,
+    favourites,
+    navigate,
+    onOpenQueue,
+    recentFiles,
+    recordActivity,
+    resolvedTheme,
+    selectedFiles.length,
+    setTheme,
+  ]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -211,6 +250,12 @@ export function CommandPalette() {
                                 ) : (
                                   <Moon className="h-4 w-4" aria-hidden="true" />
                                 )
+                              ) : item.id === "action-open-queue" ? (
+                                <Activity className="h-4 w-4" aria-hidden="true" />
+                              ) : item.id.startsWith("recent-") ? (
+                                <FileText className="h-4 w-4" aria-hidden="true" />
+                              ) : item.group === "Favourite" ? (
+                                <Star className="h-4 w-4 fill-accent" aria-hidden="true" />
                               ) : item.id === "action-clean-temp" ||
                                 item.id === "action-clear-files" ? (
                                 <Trash2 className="h-4 w-4" aria-hidden="true" />

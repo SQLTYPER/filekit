@@ -1,4 +1,4 @@
-import { Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
+import { Activity, Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
 import { getRouteMeta } from "@/app/routes";
 import { PrivacyBadge } from "@/components/common/PrivacyBadge";
 import { Button } from "@/components/ui/button";
@@ -8,9 +8,11 @@ import { useAppState } from "@/stores/appStore";
 export function TitleBar({
   mobileMenuOpen,
   onToggleMobileMenu,
+  onOpenQueue,
 }: {
   mobileMenuOpen: boolean;
   onToggleMobileMenu: () => void;
+  onOpenQueue: () => void;
 }) {
   const { activeRoute, selectedFiles, activeJobs, setCommandPaletteOpen } = useAppState();
   const { theme, resolvedTheme, setTheme } = useTheme();
@@ -68,11 +70,24 @@ export function TitleBar({
           </kbd>
         </button>
 
-        {activeJobs.length > 0 && (
-          <span className="inline-flex rounded-full border border-violet/30 bg-violet-soft px-2.5 py-0.5 text-xs font-medium text-violet">
-            {activeJobs.length} running
+        <button
+          type="button"
+          onClick={onOpenQueue}
+          aria-label="Open processing queue"
+          className={
+            activeJobs.length > 0
+              ? "inline-flex h-8 items-center gap-1.5 rounded-full border border-violet/40 bg-violet-soft px-2.5 text-xs font-medium text-violet transition-colors hover:border-violet/60"
+              : "inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-default bg-surface/70 px-2.5 text-xs text-text-muted transition-colors hover:border-border-strong hover:text-text-primary"
+          }
+        >
+          <Activity
+            className={activeJobs.length > 0 ? "h-3.5 w-3.5 animate-pulse" : "h-3.5 w-3.5"}
+            aria-hidden="true"
+          />
+          <span className="hidden sm:inline">
+            {activeJobs.length > 0 ? `${activeJobs.length} running` : "Queue"}
           </span>
-        )}
+        </button>
         {selectedFiles.length > 0 && (
           <span className="hidden rounded-full border border-accent-border bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent md:inline-flex">
             {selectedFiles.length} file{selectedFiles.length === 1 ? "" : "s"}

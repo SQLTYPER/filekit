@@ -16,7 +16,9 @@ import { PdfToolkitPage } from "@/features/pdf/PdfToolkitPage";
 import { RecentPage } from "@/features/recent/RecentPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { AppStateProvider, useAppState } from "@/stores/appStore";
+import { NotificationProvider, useNotifications } from "@/stores/notificationStore";
 import { SettingsProvider } from "@/stores/settingsStore";
+import { useEffect, useRef } from "react";
 import type { RouteId } from "@/types/navigation";
 
 function renderRoute(route: RouteId) {
@@ -72,15 +74,50 @@ function WorkspaceRouter() {
   );
 }
 
+function JobNotificationBridge() {
+  const { jobHistory } = useAppState();
+  const { notify } = useNotifications();
+  const seenRef = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    // Seed existing history on initial load so old jobs don't re-toast on startup.
+    if (seenRef.current === null) {
+      seenRef.current = new Set(jobHistory.map((j) => j.jobId));
+      return;
+    }
+    for (const job of jobHistory) {
+      if (!seenRef.current.has(job.jobId)) {
+        seenRef.current.add(job.jobId);
+        notify({
+          tone:
+            job.status === "completed"
+              ? "success"
+              : job.status === "cancelled"
+                ? "warning"
+                : "error",
+          title: `${job.operation} ${job.status}`,
+          detail: job.errorSummary ?? `${job.filesProcessed}/${job.totalFiles} file(s)`,
+          dedupeKey: `job-${job.jobId}`,
+        });
+      }
+    }
+  }, [jobHistory, notify]);
+
+  return null;
+}
+
 export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ErrorBoundary>
-        <SettingsProvider>
-          <AppStateProvider>
-            <WorkspaceRouter />
-          </AppStateProvider>
-        </SettingsProvider>
+        <NotificationProvider>
+          <SettingsProvider>
+            <AppStateProvider>
+              <JobNotificationBridge />
+              <WorkspaceRouter />
+            </AppStateProvider>
+          </SettingsProvider>
+        </NotificationProvider>
       </ErrorBoundary>
     </MotionConfig>
   );

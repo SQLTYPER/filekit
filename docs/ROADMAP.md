@@ -60,8 +60,13 @@ All toolkits process files locally in Rust using the shared Phase 1 processing e
 - Optional local Tesseract OCR engine (custom `tesseract.exe` + `tessdata` config, preprocessing, real TSV confidence, searchable PDF output) and Whisper detection. Neither binary is installed on this machine; zero simulated OCR, zero cloud APIs, zero silent downloads.
 - **Advanced Toolkit** (hex viewer, binary diff, container inspection) remains planned.
 
-## Phase 9 — Integration & UI Refinement
-- Unified queue panel, dashboard polish, animations, keyboard workflows, responsive verification.
+## Phase 9 — Integration & UI Refinement — Complete
+- Audited full codebase (`PHASE_9_AUDIT.md`) and closed key integration gaps without rebuilding working toolkits.
+- Added clickable header **Global Processing Queue Drawer** (`ProcessingQueueDrawer.tsx`) showing active jobs with live progress, cancel, Reveal in Explorer, and persistent history across route transitions.
+- Added deduplicated, dismissible **Global Notification Toast Stack** (`notificationStore.tsx`) bridged directly to `JobRecord` terminal state transitions.
+- Upgraded **Command Palette (`Ctrl+K`)** with Processing Queue action, recent files (routed to recommended toolkit), and favourite prioritization badges.
+- Activated **File Inspector** (`InspectorPage.tsx`) reusing the verified `extract_metadata_report` backend (eliminated duplicate placeholder).
+- **Advanced Toolkit** (hex viewer, binary diff) remains honestly marked planned.
 
 ## Phase 10 — Security, Performance & Release
 - Full test suite, security & dependency audit, large-file benchmarks, offline check, Windows installer & release prep.

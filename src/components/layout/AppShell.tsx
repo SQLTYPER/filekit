@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CommandPalette } from "@/components/common/CommandPalette";
+import { ProcessingQueueDrawer } from "@/components/common/ProcessingQueueDrawer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { TitleBar } from "@/components/layout/TitleBar";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [queueOpen, setQueueOpen] = useState(false);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -56,6 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TitleBar
           mobileMenuOpen={mobileMenuOpen}
           onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
+          onOpenQueue={() => setQueueOpen(true)}
         />
         <main id="main-content" className="fk-scroll flex-1 px-5 py-6 lg:px-8 lg:py-7">
           {children}
@@ -63,7 +66,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <StatusBar />
       </div>
 
-      <CommandPalette />
+      <CommandPalette onOpenQueue={() => setQueueOpen(true)} />
+      <ProcessingQueueDrawer open={queueOpen} onClose={() => setQueueOpen(false)} />
     </div>
   );
 }

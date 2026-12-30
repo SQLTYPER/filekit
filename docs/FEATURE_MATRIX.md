@@ -64,4 +64,8 @@ Honest status of every module and capability as of **Phase 2 (PDF Toolkit)**.
 | **Extraction — Safe ZIP Text Entry Preview (256 KiB cap)** | Implemented | Enforces zip-slip traversal protection without full extraction |
 | **Extraction — Unified Metadata Inspector & Privacy Alerts** | Implemented | Real SHA-256, dimensions, PDF/doc/media fields; GPS & author alerts |
 | **Extraction — Local Speech-to-Text (Whisper)** | Unsupported (Not Installed) | Detection & config ready; no local binary present; zero cloud APIs |
-| Advanced Toolkit | Planned (Phase 8b) | Scoped UI placeholder only |
+| **Global Processing Queue Drawer & Header Activity Indicator** | Implemented | Slide-over queue persists across navigation; cancel, Reveal, clear |
+| **Global Notification Toast Stack** | Implemented | Deduplicated, dismissible, auto-expiring job/action notifications |
+| **File Inspector (magic bytes, mismatch, SHA-256, EXIF/GPS/PDF/Doc/Media)** | Implemented | Reuses `extract_metadata_report` + JSON export (no duplicate code) |
+| **Command Palette (`Ctrl+K`)** | Implemented | Searches toolkits, favourites, recent files, Queue, theme & temp cleanup |
+| Advanced Toolkit | Planned | Hex viewer / binary diff placeholder (honestly marked planned) |

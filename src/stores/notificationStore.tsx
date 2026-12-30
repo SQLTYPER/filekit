@@ -1,0 +1,151 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+
+export type NotificationTone = "info" | "success" | "warning" | "error";
+
+export interface AppNotification {
+  id: string;
+  tone: NotificationTone;
+  title: string;
+  detail?: string;
+  dedupeKey?: string;
+}
+
+interface NotificationContextValue {
+  notifications: AppNotification[];
+  notify: (input: Omit<AppNotification, "id"> & { durationMs?: number }) => void;
+  dismiss: (id: string) => void;
+}
+
+const NotificationContext = createContext<NotificationContextValue | null>(null);
+
+export function NotificationProvider({ children }: { children: ReactNode }) {
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const timersRef = useRef<Map<string, number>>(new Map());
+
+  const dismiss = useCallback((id: string) => {
+    const timer = timersRef.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timersRef.current.delete(id);
+    }
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  }, []);
+
+  const notify = useCallback(
+    (input: Omit<AppNotification, "id"> & { durationMs?: number }) => {
+      const id =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `note-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+      setNotifications((prev) => {
+        if (input.dedupeKey && prev.some((n) => n.dedupeKey === input.dedupeKey)) {
+          return prev;
+        }
+        return [
+          {
+            id,
+            tone: input.tone,
+            title: input.title,
+            detail: input.detail,
+            dedupeKey: input.dedupeKey,
+          },
+          ...prev,
+        ].slice(0, 5);
+      });
+
+      const ms = input.durationMs ?? (input.tone === "error" ? 7000 : 4200);
+      if (ms > 0) {
+        const timer = window.setTimeout(() => dismiss(id), ms);
+        timersRef.current.set(id, timer);
+      }
+    },
+    [dismiss]
+  );
+
+  const value = useMemo(
+    () => ({ notifications, notify, dismiss }),
+    [notifications, notify, dismiss]
+  );
+
+  return (
+    <NotificationContext.Provider value={value}>
+      {children}
+      <div
+        aria-live="polite"
+        aria-label="Notifications"
+        className="pointer-events-none fixed right-4 bottom-10 z-50 flex w-full max-w-sm flex-col gap-2"
+      >
+        <AnimatePresence>
+          {notifications.map((n) => {
+            const Icon =
+              n.tone === "success"
+                ? CheckCircle2
+                : n.tone === "error"
+                  ? XCircle
+                  : n.tone === "warning"
+                    ? AlertTriangle
+                    : Info;
+            const colorClass =
+              n.tone === "success"
+                ? "border-success/40 bg-surface text-success"
+                : n.tone === "error"
+                  ? "border-danger/40 bg-surface text-danger"
+                  : n.tone === "warning"
+                    ? "border-warning/40 bg-surface text-warning"
+                    : "border-accent/40 bg-surface text-accent";
+            return (
+              <motion.div
+                key={n.id}
+                role="status"
+                initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border p-3 shadow-md backdrop-blur-md ${colorClass}`}
+              >
+                <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-text-primary">{n.title}</p>
+                  {n.detail && (
+                    <p className="mt-0.5 truncate text-[11px] text-text-secondary">{n.detail}</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => dismiss(n.id)}
+                  aria-label="Dismiss notification"
+                  className="rounded p-0.5 text-text-muted hover:text-text-primary"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      </div>
+    </NotificationContext.Provider>
+  );
+}
+
+export function useNotifications(): NotificationContextValue {
+  const ctx = useContext(NotificationContext);
+  if (!ctx) {
+    return {
+      notifications: [],
+      notify: () => {},
+      dismiss: () => {},
+    };
+  }
+  return ctx;
+}
