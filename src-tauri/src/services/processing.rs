@@ -299,8 +299,7 @@ impl ProcessingRegistry {
             local_only: true,
             active_jobs,
             history_count,
-            implemented_toolkits: Vec::new(),
-            planned_toolkits: vec![
+            implemented_toolkits: vec![
                 ToolkitId::Pdf,
                 ToolkitId::Images,
                 ToolkitId::Archives,
@@ -310,8 +309,8 @@ impl ProcessingRegistry {
                 ToolkitId::FileManagement,
                 ToolkitId::Inspector,
                 ToolkitId::Ocr,
-                ToolkitId::Advanced,
             ],
+            planned_toolkits: vec![ToolkitId::Advanced],
         }
     }
 
@@ -424,7 +423,17 @@ fn load_history_from_disk(path: &PathBuf) -> Vec<JobRecord> {
     let Ok(raw) = fs::read_to_string(path) else {
         return Vec::new();
     };
-    serde_json::from_str::<Vec<JobRecord>>(&raw).unwrap_or_default()
+    let mut records = serde_json::from_str::<Vec<JobRecord>>(&raw).unwrap_or_default();
+    // Never claim a previously running/queued job is still active after restart,
+    // and never auto-restart potentially destructive operations.
+    for rec in &mut records {
+        if !rec.status.is_terminal() {
+            rec.status = ProcessingStatus::Cancelled;
+            rec.current_stage = "Interrupted".to_string();
+            rec.error_summary = Some("Interrupted by application restart.".to_string());
+        }
+    }
+    records
 }
 
 fn save_history_to_disk(path: &PathBuf, history: &[JobRecord]) -> Result<(), String> {
@@ -518,5 +527,51 @@ mod tests {
 
         assert_eq!(job.status, ProcessingStatus::Cancelled);
         assert!(saw_cancelled);
+    }
+
+    #[test]
+    fn recovers_interrupted_jobs_safely_on_restart() {
+        let history_file = std::env::temp_dir().join(format!(
+            "filekit-recover-{}.json",
+            Uuid::new_v4()
+        ));
+        let stale = vec![JobRecord {
+            job_id: "stale-1".into(),
+            toolkit: ToolkitId::Pdf,
+            operation: "Compress PDF".into(),
+            status: ProcessingStatus::Running,
+            progress_percent: Some(42.0),
+            current_stage: "Compressing".into(),
+            files_processed: 0,
+            total_files: 1,
+            input_names: vec!["doc.pdf".into()],
+            output_paths: vec![],
+            file_results: vec![],
+            error_summary: None,
+            error_detail: None,
+            created_at_unix_ms: 100,
+            started_at_unix_ms: Some(101),
+            completed_at_unix_ms: None,
+            duration_ms: None,
+        }];
+        save_history_to_disk(&history_file, &stale).unwrap();
+
+        let reloaded = ProcessingRegistry::with_history_file(history_file.clone());
+        let recovered = reloaded.get_history();
+        assert_eq!(recovered.len(), 1);
+        assert_eq!(recovered[0].status, ProcessingStatus::Cancelled);
+        assert_eq!(recovered[0].current_stage, "Interrupted");
+        assert!(recovered[0]
+            .error_summary
+            .as_deref()
+            .unwrap_or_default()
+            .contains("restart"));
+
+        let caps = reloaded.capabilities();
+        assert!(caps.implemented_toolkits.contains(&ToolkitId::Pdf));
+        assert!(caps.implemented_toolkits.contains(&ToolkitId::Developer));
+        assert_eq!(caps.planned_toolkits, vec![ToolkitId::Advanced]);
+
+        let _ = fs::remove_file(history_file);
     }
 }

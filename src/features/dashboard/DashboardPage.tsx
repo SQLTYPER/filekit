@@ -28,6 +28,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { FileDropZone } from "@/components/common/FileDropZone";
 import { OnboardingModal } from "@/components/common/OnboardingModal";
 import { PrivacyBadge } from "@/components/common/PrivacyBadge";
+import { RecentActionsStrip } from "@/components/common/RecentActionsStrip";
 import { SelectedFileCard } from "@/components/common/SelectedFileCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -307,6 +308,9 @@ export function DashboardPage() {
           </ul>
         )}
       </section>
+
+      {/* Compact Repeat Actions derived from local history */}
+      <RecentActionsStrip />
 
       {/* Live Processing Queue Summary */}
       <section aria-labelledby="queue-heading" className="space-y-3">
