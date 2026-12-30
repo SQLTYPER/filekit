@@ -30,7 +30,7 @@ export function StatusBar() {
               : `${selectedFiles.length} file${selectedFiles.length === 1 ? "" : "s"} in session`}
           </span>
         </span>
-        <span className="font-mono text-text-muted">v0.1.0</span>
+        <span className="font-mono text-text-muted">v0.9.0</span>
       </div>
     </footer>
   );

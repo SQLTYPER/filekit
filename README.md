@@ -15,20 +15,24 @@ _Screenshots will be added once the initial Windows desktop binary is captured a
 
 ---
 
-## Current Status — v0.1.0 (Foundation)
+## Current Status — v0.9.0 (Release Candidate)
 
-This repository establishes FileKit's production-grade desktop architecture, visual system, privacy configuration, and modular backend. **Actual file-processing engines (PDF, image, archive, developer, document, and inspector tools) are intentionally not implemented yet** and are displayed as clearly scoped planned modules.
+FileKit now ships working, local-first native Rust engines across **9 active toolkits**, integrated with a global Processing Queue drawer, real-time notifications, enhanced `Ctrl+K` Command Palette, and local-only settings.
 
-### Implemented in v0.1.0
-- Tauri 2 + Rust native backend foundation with least-privilege capabilities.
-- Modular React 19 + TypeScript + Vite + Tailwind CSS v4 interface with Premium Graphite tokens (ready for a future Liquid Glass upgrade).
-- Motion for React installed and configured with `reducedMotion="user"`.
-- Complete desktop navigation across all 10 sections (`Dashboard`, `Recent`, `Favourites`, `PDF Toolkit`, `Image Toolkit`, `Archive Toolkit`, `Developer Toolkit`, `Document Toolkit`, `File Inspector`, `Settings`).
-- Native file selection and drag-and-drop foundation (read-only metadata inspection only — filename, extension, size, path, read-only flag, timestamps).
-- Persistent local settings via `tauri-plugin-store` (`Dark`, `Light`, `System` themes, default output directory validation, overwrite safety toggle, exit cleanup preference).
-- Isolated application-managed temporary storage inspection and safe cleanup (`TempStorageService`).
-- Reusable processing lifecycle and cooperative cancellation registry for future Rust toolkits.
-- Strict Content Security Policy (CSP) and zero remote fonts, scripts, or stylesheets.
+### Implemented Toolkits
+- **PDF Toolkit** — Inspect, live thumbnails (`hayro`), merge/split/extract/delete/reorder/rotate/duplicate, PDF↔images, text extraction, optimize/compress, metadata/watermarks/page numbers/headers/annotations, AES-256 protect/unlock, repair, compare, signature inspection.
+- **Image Toolkit** — Batch convert (`PNG`, `JPG`, `WebP`, `BMP`, `TIFF`, `GIF`, `ICO`), compression with target KB, resize, crop/edit/tonal/borders with preview, text & image watermarks, EXIF/GPS inspection & lossless strip, pixel compare heatmap, GIF frame extraction, multi-res ICO, contact sheets.
+- **Archive Toolkit** — Zip-slip/symlink/bomb-guarded inspect, integrity check, extract, create (`ZIP` AES-256, `TAR`, `TAR.GZ`, `TAR.BZ2`, `TAR.XZ`), and safe copy-on-write ZIP modification.
+- **File Management** — Batch rename (+ regex, collisions, undo), dry-run organizer, streaming SHA-256 duplicate finder, manifest-verified split/join, hashes, copy/move/confirmed delete, folder analysis.
+- **Document Toolkit** — Batch converter, DOCX inspect/find-replace/metadata/tables→CSV/TXT/media, PPTX inspect/notes/media, ODT/EPUB/RTF text, XLSX/XLS/ODS inspect w/ formulas & CSV↔XLSX, CSV preview/clean/filter/sort/merge/split, text editor/encoding, sandboxed Markdown preview w/ lint warnings.
+- **Developer Utilities** — Offline JSON Formatter & Validator (line/col errors), Base64 (text + 4 MiB file↔b64), URL encode/decode & query inspector, SHA-256/SHA-512 hashing & verify, CSPRNG UUID v4 generator, local SVG/PNG QR Code generator.
+- **Audio & Video Toolkit** — Zero-shell integration with user-installed local **FFmpeg / FFprobe** (`mp4`/`mkv`/`mov`/`avi`/`webm`/`gif`/`mpeg`/`ts`/`3gp`, `mp3`/`wav`/`flac`/`aac`/`m4a`/`ogg`/`opus`/`wma`/`aiff`), editing, subtitles, tags, and compression presets.
+- **OCR & Extraction Toolkit** — Pure-Rust PDF scanned-page detection, document/structured extraction (`JSON`/`XML`/`YAML`/`CSV`/`HTML`/`MD`), safe ZIP text entry preview, plus optional local **Tesseract OCR** & **Whisper** configuration.
+- **File Inspector** — Magic-byte MIME detection, extension mismatch warnings, streaming SHA-256, EXIF/GPS, PDF/Office/FFprobe metadata, privacy alerts, JSON report export.
+
+### Planned / Optional
+- **Advanced Toolkit** (hex viewer, binary diff) remains planned.
+- Optional external engines (**FFmpeg**, **Tesseract OCR**, **LibreOffice**, **Whisper**) are never bundled or auto-downloaded; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
 ---
 
