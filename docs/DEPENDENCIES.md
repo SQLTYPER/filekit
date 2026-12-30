@@ -25,6 +25,12 @@ Every dependency is reviewed for offline operation, Windows compatibility, licen
 | `tar` v0.4 + `flate2` v1.2 + `bzip2` v0.6 (`libbz2-rs-sys`) + `lzma-rust2` v0.27 | Pure-Rust TAR, GZ, BZ2, XZ archives (zero C deps) | MIT / Apache-2.0 | Yes |
 | `sha2` v0.11, `sha1` v0.11, `md-5` v0.11, `hex` v0.4 | Streaming cryptographic hashing & verification | MIT / Apache-2.0 | Yes |
 | `regex` v1.13 + `walkdir` v3.1 | Linear-time regex rename rules & symlink-safe traversal | MIT / Apache-2.0 | Yes |
+| `quick-xml` v0.43 | Streaming XML inspection & targeted DOCX text-node replacement (32 MiB bomb guard) | MIT | Yes |
+| `calamine` v0.41 | Pure-Rust XLSX, XLS, and ODS workbook inspection (values + formulas) | MIT | Yes |
+| `rust_xlsxwriter` v0.107 | Pure-Rust XLSX workbook generation from CSV/TSV | MIT / Apache-2.0 | Yes |
+| `pulldown-cmark` v0.13 | CommonMark parser for Markdown analysis & safe HTML generation (raw HTML stripped) | MIT | Yes |
+| `csv` v1.4 | Flexible streaming CSV/TSV reader & writer | Unlicense / MIT | Yes |
+| `encoding_rs` v0.8 | Character encoding conversion (UTF-8, Windows-1252, UTF-16LE/BE) | Apache-2.0 / MIT | Yes |
 
 ## Active Frontend Dependencies (`package.json`)
 

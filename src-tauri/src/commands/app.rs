@@ -52,6 +52,12 @@ pub fn get_optional_dependencies() -> Vec<ExternalEngineStatus> {
             detected: find_on_path("tesseract"),
             required_for_core: false,
         },
+        ExternalEngineStatus {
+            name: "LibreOffice".to_string(),
+            purpose: "Optional local engine for high-fidelity Office-to-PDF conversion".to_string(),
+            detected: crate::services::documents::convert::find_libreoffice().is_some(),
+            required_for_core: false,
+        },
     ]
 }
 

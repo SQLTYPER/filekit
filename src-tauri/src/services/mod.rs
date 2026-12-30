@@ -1,4 +1,5 @@
 pub mod archives;
+pub mod documents;
 pub mod file_detection;
 pub mod file_metadata;
 pub mod file_mgmt;

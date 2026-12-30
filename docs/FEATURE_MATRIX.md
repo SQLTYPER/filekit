@@ -40,7 +40,12 @@ Honest status of every module and capability as of **Phase 2 (PDF Toolkit)**.
 | **File Mgmt — Duplicate Finder (size bucket + streaming SHA-256)** | Implemented | Manual selection + confirmation required to delete |
 | **File Mgmt — Split & Join with SHA-256 Manifest** | Implemented | Detects missing or corrupted parts before output |
 | **File Mgmt — Hash/Verify, Copy/Move, Confirmed Delete, Folder Stats** | Implemented | MD5 / SHA-1 / SHA-256 / SHA-512; Recycle Bin crate omitted (unmaintained) |
-| Document Toolkit | Planned (Phase 5) | Scoped UI placeholder only |
+| **Document — Converter (DOCX/PPTX/ODT/EPUB/RTF/MD/HTML/TXT/XLSX/CSV/TSV)** | Implemented | Pure-Rust `lopdf` text PDFs; optional local LibreOffice for full visual Office→PDF |
+| **Document — Word (DOCX) inspect, targeted find/replace, comment strip, media extract** | Implemented | Streaming `quick-xml`; copies untouched ZIP parts verbatim |
+| **Document — Spreadsheets (XLSX/XLS/ODS inspect + CSV↔XLSX + clean/merge/split)** | Implemented | `calamine` + `rust_xlsxwriter` + `csv` (flexible writer, formula counts) |
+| **Document — Text tools, encoding conversion, sanitized Markdown + HTML→MD** | Implemented | `encoding_rs` + `pulldown-cmark`; raw HTML stripped + `sandbox=""` iframe preview |
+| **Document — Presentations (PPTX inspect, notes, media extract, TXT/MD/PDF export)** | Implemented | No slide editing, animations, or visual layout rendering |
+| **Document — Legacy DOC binary / PDF→DOCX / full RTF styling** | Unsupported | Not implemented in pure Rust; honestly reported |
 | Developer Toolkit | Planned (Phase 6) | Scoped UI placeholder only |
 | Audio & Video Toolkit | Planned (Phase 7) | Scoped UI placeholder only |
 | OCR & Extraction / Advanced Toolkits | Planned (Phase 8) | Scoped UI placeholder only |
