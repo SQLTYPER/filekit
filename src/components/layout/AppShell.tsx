@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CommandPalette } from "@/components/common/CommandPalette";
+import { GlobalDropOverlay } from "@/components/common/GlobalDropOverlay";
 import { ProcessingQueueDrawer } from "@/components/common/ProcessingQueueDrawer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { StatusBar } from "@/components/layout/StatusBar";
@@ -68,6 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <CommandPalette onOpenQueue={() => setQueueOpen(true)} />
       <ProcessingQueueDrawer open={queueOpen} onClose={() => setQueueOpen(false)} />
+      <GlobalDropOverlay />
     </div>
   );
 }
