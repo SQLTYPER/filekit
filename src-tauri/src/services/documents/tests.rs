@@ -1,12 +1,15 @@
 use super::convert::{convert_document, inspect_any_document};
-use super::office::{docx_find_replace, extract_office_media, inspect_docx, inspect_pptx};
+use super::office::{
+    docx_extract_tables_csv, docx_extract_text_file, docx_find_replace, docx_update_metadata,
+    extract_office_media, inspect_docx, inspect_pptx,
+};
 use super::spreadsheet::{
-    clean_csv, csv_to_xlsx, inspect_spreadsheet, merge_csv_files, split_csv_file,
+    clean_csv, csv_to_xlsx, inspect_spreadsheet, merge_csv_files, preview_csv, split_csv_file,
     spreadsheet_to_delimited, CsvCleanOptions,
 };
 use super::text_md::{
-    analyze_markdown, compute_text_stats, convert_file_encoding, html_to_markdown, transform_text,
-    TextTransformOptions,
+    analyze_markdown, compute_text_stats, convert_file_encoding, html_to_markdown,
+    read_text_file_safe, transform_text, TextTransformOptions,
 };
 use crate::security::path_validation::OverwritePolicy;
 use std::fs::{self, File};
@@ -155,6 +158,30 @@ fn docx_inspect_replace_media_and_conversions() {
     let pdf_bytes = fs::read(dir.join("out.pdf")).unwrap();
     assert!(pdf_bytes.starts_with(b"%PDF-"));
 
+    // Metadata update & table CSV export & plain text export
+    let meta_out = dir.join("meta.docx");
+    docx_update_metadata(
+        docx.to_str().unwrap(),
+        &meta_out,
+        "Updated Title",
+        "Grace Hopper",
+        "Testing",
+    )
+    .unwrap();
+    let meta_info = inspect_docx(meta_out.to_str().unwrap()).unwrap();
+    assert_eq!(meta_info.metadata.title.as_deref(), Some("Updated Title"));
+    assert_eq!(meta_info.metadata.author.as_deref(), Some("Grace Hopper"));
+
+    let table_csvs =
+        docx_extract_tables_csv(docx.to_str().unwrap(), dir.to_str().unwrap(), OverwritePolicy::Rename)
+            .unwrap();
+    assert_eq!(table_csvs.len(), 1);
+    assert!(fs::read_to_string(&table_csvs[0]).unwrap().contains("Revenue"));
+
+    let txt_out = dir.join("plain.txt");
+    docx_extract_text_file(docx.to_str().unwrap(), &txt_out).unwrap();
+    assert!(fs::read_to_string(&txt_out).unwrap().contains("Quarterly Report"));
+
     // Original file must stay completely untouched.
     assert_eq!(fs::read(&docx).unwrap(), original_bytes);
     let _ = fs::remove_dir_all(&dir);
@@ -227,11 +254,14 @@ fn spreadsheet_csv_xlsx_clean_merge_split() {
             output_delimiter: ",".into(),
             trim_whitespace: true,
             remove_empty_rows: true,
+            remove_empty_columns: true,
             remove_duplicates: true,
             normalize_headers: true,
             find_text: "".into(),
             replace_text: "".into(),
             sort_column: Some(0),
+            filter_column: None,
+            filter_contains: "".into(),
         },
     )
     .unwrap();
@@ -274,6 +304,51 @@ fn spreadsheet_csv_xlsx_clean_merge_split() {
     assert!(parts.len() >= 2);
     assert!(fs::read_to_string(&parts[0]).unwrap().contains("full_name"));
 
+    // Preview + XLSX -> PDF export
+    let preview = preview_csv(merged.to_str().unwrap(), b',', 3).unwrap();
+    assert_eq!(preview.len(), 3);
+
+    let xlsx_pdf = convert_document(
+        xlsx.to_str().unwrap(),
+        "pdf",
+        dir.to_str().unwrap(),
+        "sheet.pdf",
+        OverwritePolicy::Rename,
+    )
+    .unwrap();
+    assert!(fs::read(&xlsx_pdf.output_path).unwrap().starts_with(b"%PDF-"));
+
+    // Large CSV (2,500 rows) clean & split check
+    let big_csv = dir.join("big.csv");
+    let mut big_buf = String::from("id,name,empty\n");
+    for i in 0..2500 {
+        big_buf.push_str(&format!("{i},User{i},\n"));
+    }
+    fs::write(&big_csv, &big_buf).unwrap();
+    let big_clean = dir.join("big_clean.csv");
+    let big_rep = clean_csv(
+        big_csv.to_str().unwrap(),
+        &big_clean,
+        &CsvCleanOptions {
+            delimiter: ",".into(),
+            output_delimiter: ";".into(),
+            trim_whitespace: true,
+            remove_empty_rows: true,
+            remove_empty_columns: true,
+            remove_duplicates: true,
+            normalize_headers: false,
+            find_text: "".into(),
+            replace_text: "".into(),
+            sort_column: None,
+            filter_column: Some(1),
+            filter_contains: "User12".into(),
+        },
+    )
+    .unwrap();
+    assert!(big_rep.rows_after > 1 && big_rep.rows_after < 2500);
+    assert!(fs::read_to_string(&big_clean).unwrap().contains(';'));
+    assert_eq!(big_rep.empty_columns, vec![2]);
+
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -299,13 +374,15 @@ fn text_markdown_xss_strip_and_encoding_conversion() {
     );
     assert_eq!(transformed, "BETA\nGAMMA");
 
-    let md = "# Title\n\nSee [Example](https://example.org) and ![pic](a.png)\n\n<script>alert(1)</script>";
+    let md = "# Title\n\n### Skipped\n\nSee [Example](https://example.org) and ![pic](a.png)\n\n<script>alert(1)</script>\n\n```rust\nlet x = 1;";
     let analysis = analyze_markdown(md);
-    assert_eq!(analysis.headings.len(), 1);
+    assert_eq!(analysis.headings.len(), 2);
     assert_eq!(analysis.links, vec!["https://example.org"]);
     assert_eq!(analysis.image_refs, vec!["a.png"]);
     assert!(!analysis.safe_html.contains("<script>"));
     assert!(analysis.toc_markdown.contains("Title"));
+    assert!(analysis.validation_warnings.iter().any(|w| w.contains("Unclosed fenced code")));
+    assert!(analysis.validation_warnings.iter().any(|w| w.contains("skipped")));
 
     let md_from_html = html_to_markdown("<h1>Heading</h1><p>Body text</p>");
     assert!(md_from_html.contains("# Heading"));
@@ -315,9 +392,13 @@ fn text_markdown_xss_strip_and_encoding_conversion() {
     let utf8_out = dir.join("utf8.txt");
     // 0xE9 = 'é' in Windows-1252
     fs::write(&win1252, b"caf\xE9").unwrap();
+    let loaded_legacy = read_text_file_safe(win1252.to_str().unwrap(), 1024 * 64).unwrap();
+    assert!(!loaded_legacy.is_valid_utf8);
     let (bytes, _lossy) = convert_file_encoding(&win1252, &utf8_out, "windows-1252", "utf-8").unwrap();
     assert!(bytes > 0);
     assert_eq!(fs::read_to_string(&utf8_out).unwrap(), "café");
+    let loaded_utf8 = read_text_file_safe(utf8_out.to_str().unwrap(), 1024 * 64).unwrap();
+    assert!(loaded_utf8.is_valid_utf8);
 
     let _ = fs::remove_dir_all(&dir);
 }

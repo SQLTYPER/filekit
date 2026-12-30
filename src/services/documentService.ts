@@ -8,6 +8,7 @@ import type {
   DocxReplaceReport,
   EncodingConvertReport,
   LibreOfficeStatus,
+  LoadedTextFile,
   MarkdownAnalysis,
   PptxInspection,
   SpreadsheetInfo,
@@ -110,9 +111,13 @@ export async function docConvert(params: {
   paths: string[];
   targetFormat: string;
   outputDir: string;
+  outputSuffix?: string;
   overwritePolicy: OverwritePolicy;
 }): Promise<BatchConvertItem[]> {
-  return invokeNative<BatchConvertItem[]>("doc_convert", params);
+  return invokeNative<BatchConvertItem[]>("doc_convert", {
+    ...params,
+    outputSuffix: params.outputSuffix || null,
+  });
 }
 
 export async function docDocxInspect(path: string): Promise<DocxInspection> {
@@ -237,4 +242,57 @@ export async function docExportMarkdown(params: {
 
 export async function docHtmlToMarkdown(html: string): Promise<string> {
   return invokeNative<string>("doc_html_to_markdown", { html });
+}
+
+export async function docDocxUpdateMetadata(params: {
+  path: string;
+  outputDir: string;
+  outputName: string;
+  title: string;
+  author: string;
+  subject: string;
+  overwritePolicy: OverwritePolicy;
+}): Promise<string> {
+  return invokeNative<string>("doc_docx_update_metadata", params);
+}
+
+export async function docDocxExtractTablesCsv(params: {
+  path: string;
+  outputDir: string;
+  overwritePolicy: OverwritePolicy;
+}): Promise<string[]> {
+  return invokeNative<string[]>("doc_docx_extract_tables_csv", params);
+}
+
+export async function docDocxExtractText(params: {
+  path: string;
+  outputDir: string;
+  outputName: string;
+  overwritePolicy: OverwritePolicy;
+}): Promise<string> {
+  return invokeNative<string>("doc_docx_extract_text", params);
+}
+
+export async function docCsvPreview(params: {
+  path: string;
+  delimiter: string;
+  maxRows?: number;
+}): Promise<string[][]> {
+  return invokeNative<string[][]>("doc_csv_preview", {
+    ...params,
+    maxRows: params.maxRows ?? 20,
+  });
+}
+
+export async function docReadTextFile(path: string): Promise<LoadedTextFile> {
+  return invokeNative<LoadedTextFile>("doc_read_text_file", { path });
+}
+
+export async function docExportInspectionJson(params: {
+  info: UnifiedDocInfo;
+  outputDir: string;
+  outputName: string;
+  overwritePolicy: OverwritePolicy;
+}): Promise<string> {
+  return invokeNative<string>("doc_export_inspection_json", params);
 }

@@ -11,11 +11,20 @@ use std::path::Path;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct FormulaCell {
+    pub row: usize,
+    pub col: usize,
+    pub formula: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SheetInfo {
     pub name: String,
     pub rows: usize,
     pub cols: usize,
     pub formula_count: usize,
+    pub formula_preview: Vec<FormulaCell>,
     pub preview_rows: Vec<Vec<String>>,
 }
 
@@ -36,11 +45,17 @@ pub struct CsvCleanOptions {
     pub output_delimiter: String,
     pub trim_whitespace: bool,
     pub remove_empty_rows: bool,
+    #[serde(default)]
+    pub remove_empty_columns: bool,
     pub remove_duplicates: bool,
     pub normalize_headers: bool,
     pub find_text: String,
     pub replace_text: String,
     pub sort_column: Option<usize>,
+    #[serde(default)]
+    pub filter_column: Option<usize>,
+    #[serde(default)]
+    pub filter_contains: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -73,10 +88,24 @@ pub fn inspect_spreadsheet(raw_path: &str) -> Result<SpreadsheetInfo, String> {
             .worksheet_range(&name)
             .map_err(|e| format!("Failed reading sheet '{name}': {e}"))?;
         let (rows, cols) = range.get_size();
-        let formula_count = workbook
-            .worksheet_formula(&name)
-            .map(|r| r.rows().flatten().filter(|s| !s.is_empty()).count())
-            .unwrap_or(0);
+        let mut formula_count = 0usize;
+        let mut formula_preview = Vec::new();
+        if let Ok(frange) = workbook.worksheet_formula(&name) {
+            for (r_idx, frow) in frange.rows().enumerate() {
+                for (c_idx, fval) in frow.iter().enumerate() {
+                    if !fval.is_empty() {
+                        formula_count += 1;
+                        if formula_preview.len() < 50 {
+                            formula_preview.push(FormulaCell {
+                                row: r_idx + 1,
+                                col: c_idx + 1,
+                                formula: fval.clone(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
 
         let preview_rows: Vec<Vec<String>> = range
             .rows()
@@ -89,6 +118,7 @@ pub fn inspect_spreadsheet(raw_path: &str) -> Result<SpreadsheetInfo, String> {
             rows,
             cols,
             formula_count,
+            formula_preview,
             preview_rows,
         });
     }
@@ -251,6 +281,23 @@ pub fn clean_csv(
         processed.push(fields);
     }
 
+    let filter_needle = opts.filter_contains.trim().to_lowercase();
+    if let Some(fcol) = opts.filter_column {
+        if !filter_needle.is_empty() && processed.len() > 1 {
+            let header = processed[0].clone();
+            let filtered: Vec<Vec<String>> = processed
+                .into_iter()
+                .skip(1)
+                .filter(|r| {
+                    r.get(fcol)
+                        .map(|v| v.to_lowercase().contains(&filter_needle))
+                        .unwrap_or(false)
+                })
+                .collect();
+            processed = std::iter::once(header).chain(filtered).collect();
+        }
+    }
+
     if let Some(col) = opts.sort_column {
         if processed.len() > 1 {
             processed[1..].sort_by(|a, b| {
@@ -266,6 +313,18 @@ pub fn clean_csv(
     for c in 0..max_c {
         if processed.iter().skip(1).all(|r| r.get(c).map(|s| s.trim().is_empty()).unwrap_or(true)) {
             empty_columns.push(c);
+        }
+    }
+
+    if opts.remove_empty_columns && !empty_columns.is_empty() {
+        let drop_set: HashSet<usize> = empty_columns.iter().copied().collect();
+        for row in &mut processed {
+            let mut idx = 0usize;
+            row.retain(|_| {
+                let keep = !drop_set.contains(&idx);
+                idx += 1;
+                keep
+            });
         }
     }
 
@@ -384,6 +443,23 @@ pub fn split_csv_file(
     }
 
     Ok(outputs)
+}
+
+/// Returns a bounded preview of rows from a CSV/TSV file so users can inspect before bulk ops.
+pub fn preview_csv(raw_path: &str, delimiter: u8, max_rows: usize) -> Result<Vec<Vec<String>>, String> {
+    let canonical = check_office_file(raw_path)?;
+    let mut rdr = csv::ReaderBuilder::new()
+        .has_headers(false)
+        .flexible(true)
+        .delimiter(delimiter)
+        .from_path(&canonical)
+        .map_err(|e| format!("Failed reading CSV preview: {e}"))?;
+    let mut rows = Vec::new();
+    for rec in rdr.records().take(max_rows.clamp(1, 200)) {
+        let r = rec.map_err(|e| format!("Malformed CSV row: {e}"))?;
+        rows.push(r.iter().map(|s| s.to_string()).collect());
+    }
+    Ok(rows)
 }
 
 pub fn parse_delim(raw: &str) -> u8 {

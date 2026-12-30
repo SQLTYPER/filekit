@@ -244,6 +244,123 @@ pub fn extract_office_media(
     Ok(outputs)
 }
 
+/// Updates `docProps/core.xml` metadata (title, author, subject) in a new DOCX copy,
+/// keeping every other archive part verbatim.
+pub fn docx_update_metadata(
+    raw_path: &str,
+    output_path: &Path,
+    title: &str,
+    author: &str,
+    subject: &str,
+) -> Result<String, String> {
+    let canonical = check_office_file(raw_path)?;
+    let src_file = File::open(&canonical).map_err(|e| format!("Failed opening DOCX: {e}"))?;
+    let mut reader = ZipArchive::new(src_file).map_err(|e| format!("Invalid DOCX: {e}"))?;
+    let tmp = output_path.with_extension("docx.filekit-tmp");
+
+    let new_core_xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" \
+xmlns:dc=\"http://purl.org/dc/elements/1.1/\" \
+xmlns:dcterms=\"http://purl.org/dc/terms/\">\
+<dc:title>{}</dc:title>\
+<dc:creator>{}</dc:creator>\
+<dc:subject>{}</dc:subject>\
+</cp:coreProperties>",
+        escape_html(title.trim()),
+        escape_html(author.trim()),
+        escape_html(subject.trim()),
+    );
+
+    let res: Result<(), String> = (|| {
+        let out_file = File::create(&tmp).map_err(|e| e.to_string())?;
+        let mut writer = ZipWriter::new(out_file);
+        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        let mut wrote_core = false;
+
+        for i in 0..reader.len() {
+            let mut entry = reader.by_index(i).map_err(|e| e.to_string())?;
+            let name = entry.name().map_err(|e| e.to_string())?.into_owned();
+            if entry.is_dir() {
+                writer.add_directory(&name, opts).map_err(|e| e.to_string())?;
+                continue;
+            }
+            writer.start_file(&name, opts).map_err(|e| e.to_string())?;
+            if name == "docProps/core.xml" {
+                writer
+                    .write_all(new_core_xml.as_bytes())
+                    .map_err(|e| e.to_string())?;
+                wrote_core = true;
+            } else {
+                io::copy(&mut entry, &mut writer).map_err(|e| e.to_string())?;
+            }
+        }
+        if !wrote_core {
+            writer
+                .start_file("docProps/core.xml", opts)
+                .map_err(|e| e.to_string())?;
+            writer
+                .write_all(new_core_xml.as_bytes())
+                .map_err(|e| e.to_string())?;
+        }
+        writer.finish().map_err(|e| e.to_string())?;
+        Ok(())
+    })();
+
+    if let Err(err) = res {
+        let _ = fs::remove_file(&tmp);
+        return Err(err);
+    }
+    fs::rename(&tmp, output_path).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        e.to_string()
+    })?;
+    Ok(strip_verbatim_prefix(output_path))
+}
+
+/// Exports every table found in a DOCX document as separate CSV files.
+pub fn docx_extract_tables_csv(
+    raw_path: &str,
+    output_dir: &str,
+    overwrite_policy: OverwritePolicy,
+) -> Result<Vec<String>, String> {
+    let info = inspect_docx(raw_path)?;
+    if info.tables.is_empty() {
+        return Ok(Vec::new());
+    }
+    let stem = Path::new(&info.file_name)
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "docx".to_string());
+    let mut outputs = Vec::with_capacity(info.tables.len());
+    for (idx, table) in info.tables.iter().enumerate() {
+        let fname = format!("{stem}_table_{}.csv", idx + 1);
+        let target = resolve_safe_output_path(output_dir, &fname, overwrite_policy)
+            .map_err(|e| e.to_string())?;
+        let mut wtr = csv::WriterBuilder::new()
+            .flexible(true)
+            .from_writer(File::create(&target).map_err(|e| e.to_string())?);
+        for row in table {
+            wtr.write_record(row).map_err(|e| e.to_string())?;
+        }
+        wtr.flush().map_err(|e| e.to_string())?;
+        outputs.push(strip_verbatim_prefix(&target));
+    }
+    Ok(outputs)
+}
+
+/// Exports plain text extracted from a DOCX document to a `.txt` file.
+pub fn docx_extract_text_file(raw_path: &str, output_path: &Path) -> Result<String, String> {
+    let info = inspect_docx(raw_path)?;
+    let tmp = output_path.with_extension("txt.filekit-tmp");
+    fs::write(&tmp, info.paragraphs.join("\n\n")).map_err(|e| e.to_string())?;
+    fs::rename(&tmp, output_path).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        e.to_string()
+    })?;
+    Ok(strip_verbatim_prefix(output_path))
+}
+
 /// Inspects a PPTX presentation: slide count, per-slide text, speaker notes, and embedded media count.
 pub fn inspect_pptx(raw_path: &str) -> Result<PptxInspection, String> {
     let canonical = check_office_file(raw_path)?;

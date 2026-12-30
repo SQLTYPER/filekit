@@ -272,6 +272,27 @@ pub fn convert_document(
         ("xlsx" | "xls" | "ods", "tsv") => {
             spreadsheet_to_delimited(raw_path, None, &target, b'\t')?;
         }
+        ("xlsx" | "xls" | "ods", "pdf") => {
+            if try_libreoffice_pdf(&canonical, &target).is_ok() {
+                note = Some("High-fidelity conversion via local LibreOffice.".into());
+            } else {
+                let info = inspect_spreadsheet(raw_path)?;
+                let mut text = String::new();
+                for sheet in &info.sheets {
+                    text.push_str(&format!("=== Sheet: {} ({} rows x {} cols) ===\n", sheet.name, sheet.rows, sheet.cols));
+                    for row in &sheet.preview_rows {
+                        text.push_str(&row.join(" | "));
+                        text.push('\n');
+                    }
+                    if sheet.rows > sheet.preview_rows.len() {
+                        text.push_str(&format!("... ({} additional rows omitted in preview PDF)\n", sheet.rows - sheet.preview_rows.len()));
+                    }
+                    text.push('\n');
+                }
+                write_text_to_pdf(&info.file_name, &text, &target)?;
+                note = Some("Tabular preview PDF generated (up to 50 rows/sheet; install LibreOffice for full grid layout).".into());
+            }
+        }
         ("csv", "xlsx") => {
             csv_to_xlsx(raw_path, b',', &target)?;
         }

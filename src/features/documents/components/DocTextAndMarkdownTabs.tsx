@@ -8,6 +8,7 @@ import {
   docConvertEncoding,
   docExportMarkdown,
   docHtmlToMarkdown,
+  docReadTextFile,
   docTextStats,
   docTextTransform,
   pickTextFiles,
@@ -38,6 +39,8 @@ export function TextToolsTab({
 }: SharedTabProps) {
   const [text, setText] = useState("");
   const [stats, setStats] = useState<TextStats | null>(null);
+  const [showLineNumbers, setShowLineNumbers] = useState(true);
+  const [utf8Status, setUtf8Status] = useState<boolean | null>(null);
   const [opts, setOpts] = useState<TextTransformOptions>({
     findText: "",
     replaceText: "",
@@ -100,6 +103,21 @@ export function TextToolsTab({
     }
   };
 
+  const handleLoadTextFile = async () => {
+    const picked = await pickTextFiles();
+    if (!picked[0]) return;
+    try {
+      const loaded = await docReadTextFile(picked[0]);
+      setText(loaded.content);
+      setUtf8Status(loaded.isValidUtf8);
+      onSuccess(
+        `Loaded ${loaded.fileName} (${formatBytes(loaded.byteSize)})${loaded.truncated ? " — truncated to 512 KiB preview." : "."}`
+      );
+    } catch (err) {
+      onError(String(err));
+    }
+  };
+
   const handlePickEncodingFile = async () => {
     const picked = await pickTextFiles();
     if (picked[0]) {
@@ -141,18 +159,44 @@ export function TextToolsTab({
             <Code2 className="h-4 w-4 text-[var(--accent)]" />
             <h3 className="text-sm font-medium text-[var(--text-primary)]">Local Text Editor & Transforms</h3>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => setText("")}>
-            Clear
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <Button variant="secondary" size="sm" onClick={handleLoadTextFile} disabled={!native}>
+              <FolderOpen className="h-3.5 w-3.5" />
+              Load File
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowLineNumbers((v) => !v)}
+            >
+              {showLineNumbers ? "Hide # lines" : "Show # lines"}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setText("")}>
+              Clear
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-3">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={11}
-            placeholder="Paste or type text here. Nothing leaves your device."
-            className="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3 font-mono text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-          />
+          <div className="flex overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] focus-within:border-[var(--accent)]">
+            {showLineNumbers && (
+              <pre
+                aria-hidden="true"
+                className="select-none border-r border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-3 text-right font-mono text-xs leading-[1.5] text-[var(--text-muted)]"
+              >
+                {Array.from({ length: Math.max(1, text.split("\n").length) }, (_, i) => i + 1).join("\n")}
+              </pre>
+            )}
+            <textarea
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                setUtf8Status(true);
+              }}
+              rows={11}
+              placeholder="Paste or type text here. Nothing leaves your device."
+              className="w-full resize-y bg-transparent p-3 font-mono text-xs leading-[1.5] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            />
+          </div>
           {stats && (
             <div className="flex flex-wrap gap-2 text-xs">
               <Badge variant="neutral">{stats.words} words</Badge>
@@ -161,7 +205,9 @@ export function TextToolsTab({
               <Badge variant="neutral">{stats.lines} lines</Badge>
               <Badge variant="neutral">{stats.sentences} sentences</Badge>
               <Badge variant="neutral">{stats.paragraphs} paragraphs</Badge>
-              <Badge variant="accent">UTF-8 valid</Badge>
+              <Badge variant={utf8Status === false ? "warning" : "accent"}>
+                {utf8Status === false ? "Invalid UTF-8 bytes replaced" : "UTF-8 valid"}
+              </Badge>
             </div>
           )}
 
@@ -499,7 +545,17 @@ export function MarkdownToolsTab({
               <Badge variant="neutral">{analysis?.headings.length ?? 0} headings</Badge>
               <Badge variant="neutral">{analysis?.links.length ?? 0} links</Badge>
               <Badge variant="neutral">{analysis?.imageRefs.length ?? 0} images</Badge>
+              {analysis && analysis.validationWarnings.length > 0 && (
+                <Badge variant="warning">{analysis.validationWarnings.length} warning(s)</Badge>
+              )}
             </div>
+            {analysis && analysis.validationWarnings.length > 0 && (
+              <ul className="space-y-1 rounded border border-[var(--warning)]/40 bg-[var(--warning-muted)] p-2 text-[11px] text-[var(--warning)]">
+                {analysis.validationWarnings.map((w, i) => (
+                  <li key={i}>• {w}</li>
+                ))}
+              </ul>
+            )}
             {analysis?.tocMarkdown && (
               <pre className="max-h-28 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2 font-mono text-[11px] text-[var(--text-secondary)]">
                 {analysis.tocMarkdown}

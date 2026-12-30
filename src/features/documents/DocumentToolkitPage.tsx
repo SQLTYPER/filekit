@@ -18,6 +18,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   docCheckLibreOffice,
   docConvert,
+  docExportInspectionJson,
+  docExtractOfficeMedia,
   docInspectAny,
   pickDocuments,
 } from "@/services/documentService";
@@ -72,6 +74,7 @@ export function DocumentToolkitPage() {
 
   const [convertPaths, setConvertPaths] = useState<string[]>([]);
   const [targetFormat, setTargetFormat] = useState("pdf");
+  const [outputSuffix, setOutputSuffix] = useState("");
   const [convertResults, setConvertResults] = useState<BatchConvertItem[]>([]);
   const [inspected, setInspected] = useState<UnifiedDocInfo | null>(null);
 
@@ -138,6 +141,7 @@ export function DocumentToolkitPage() {
         paths: convertPaths,
         targetFormat,
         outputDir: dir,
+        outputSuffix: outputSuffix.trim() || undefined,
         overwritePolicy,
       });
       setConvertResults(results);
@@ -170,6 +174,45 @@ export function DocumentToolkitPage() {
       handleError(String(err));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleExportReport = async () => {
+    if (!inspected) return;
+    const dir = await ensureOutputDir();
+    if (!dir) return;
+    const stem = inspected.fileName.replace(/\.[^.]+$/, "");
+    try {
+      const out = await docExportInspectionJson({
+        info: inspected,
+        outputDir: dir,
+        outputName: `${stem}-inspection.json`,
+        overwritePolicy,
+      });
+      handleSuccess("Exported document inspection report as JSON.", out);
+      handleRecord("Export Inspection JSON", `${stem}-inspection.json`);
+    } catch (err) {
+      handleError(String(err));
+    }
+  };
+
+  const handleExtractInspectorMedia = async () => {
+    if (!inspected) return;
+    const dir = await ensureOutputDir();
+    if (!dir) return;
+    try {
+      const files = await docExtractOfficeMedia({
+        path: inspected.path,
+        outputDir: dir,
+        overwritePolicy,
+      });
+      if (files.length === 0) {
+        handleSuccess("No embedded media files found.");
+      } else {
+        handleSuccess(`Extracted ${files.length} embedded media file(s).`, files[0]);
+      }
+    } catch (err) {
+      handleError(String(err));
     }
   };
 
@@ -278,12 +321,18 @@ export function DocumentToolkitPage() {
                     </option>
                   ))}
                 </select>
+                <input
+                  value={outputSuffix}
+                  onChange={(e) => setOutputSuffix(e.target.value)}
+                  placeholder="Optional suffix (e.g. -out)"
+                  className="w-40 rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5 text-xs"
+                />
                 <Button size="sm" onClick={handleBatchConvert} disabled={!native || busy || convertPaths.length === 0}>
                   {busy ? "Converting..." : `Convert ${convertPaths.length || ""} File(s)`}
                 </Button>
               </div>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Supported pairs: DOCX→TXT/HTML/MD/PDF, PPTX→TXT/MD/PDF, MD→HTML/TXT/PDF, HTML→MD/TXT/PDF, TXT→PDF, ODT/RTF/EPUB→TXT, XLSX/XLS/ODS→CSV/TSV, CSV/TSV→XLSX.
+                Supported pairs: DOCX→TXT/HTML/MD/PDF, PPTX→TXT/MD/PDF, MD→HTML/TXT/PDF, HTML→MD/TXT/PDF, TXT→PDF, ODT/RTF/EPUB→TXT, XLSX/XLS/ODS→CSV/TSV/PDF, CSV/TSV→XLSX.
                 {!libreOffice?.installed &&
                   " Office→PDF exports clean text layouts via pure-Rust lopdf (install LibreOffice locally for full visual fidelity)."}
               </p>
@@ -415,9 +464,17 @@ export function DocumentToolkitPage() {
                   <h3 className="text-sm font-medium text-[var(--text-primary)]">{inspected.fileName}</h3>
                   <p className="font-mono text-[11px] text-[var(--text-muted)]">{inspected.path}</p>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   <Badge variant="accent">{inspected.format}</Badge>
                   <Badge variant="neutral">{formatBytes(inspected.fileSizeBytes)}</Badge>
+                  <Button size="sm" variant="secondary" onClick={handleExportReport}>
+                    Export JSON
+                  </Button>
+                  {(inspected.embeddedImageCount ?? 0) > 0 && (
+                    <Button size="sm" variant="secondary" onClick={handleExtractInspectorMedia}>
+                      Extract Media
+                    </Button>
+                  )}
                 </div>
               </CardHeader>
               <CardContent className="space-y-3 text-xs">

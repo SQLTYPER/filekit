@@ -127,6 +127,12 @@ pub fn run() {
             commands::documents::doc_analyze_markdown,
             commands::documents::doc_export_markdown,
             commands::documents::doc_html_to_markdown,
+            commands::documents::doc_docx_update_metadata,
+            commands::documents::doc_docx_extract_tables_csv,
+            commands::documents::doc_docx_extract_text,
+            commands::documents::doc_csv_preview,
+            commands::documents::doc_read_text_file,
+            commands::documents::doc_export_inspection_json,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FileKit");

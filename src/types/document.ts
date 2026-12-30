@@ -79,11 +79,18 @@ export interface PptxInspection {
   slides: PptxSlide[];
 }
 
+export interface FormulaCell {
+  row: number;
+  col: number;
+  formula: string;
+}
+
 export interface SheetInfo {
   name: string;
   rows: number;
   cols: number;
   formulaCount: number;
+  formulaPreview: FormulaCell[];
   previewRows: string[][];
 }
 
@@ -100,11 +107,14 @@ export interface CsvCleanOptions {
   outputDelimiter: string;
   trimWhitespace: boolean;
   removeEmptyRows: boolean;
+  removeEmptyColumns: boolean;
   removeDuplicates: boolean;
   normalizeHeaders: boolean;
   findText: string;
   replaceText: string;
   sortColumn: number | null;
+  filterColumn: number | null;
+  filterContains: string;
 }
 
 export interface CsvCleanReport {
@@ -149,4 +159,14 @@ export interface MarkdownAnalysis {
   tocMarkdown: string;
   links: string[];
   imageRefs: string[];
+  validationWarnings: string[];
+}
+
+export interface LoadedTextFile {
+  path: string;
+  fileName: string;
+  content: string;
+  isValidUtf8: boolean;
+  byteSize: number;
+  truncated: boolean;
 }

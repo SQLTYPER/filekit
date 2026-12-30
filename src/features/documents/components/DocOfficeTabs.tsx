@@ -7,10 +7,14 @@ import {
   docConvert,
   docCsvClean,
   docCsvMerge,
+  docCsvPreview,
   docCsvSplit,
   docCsvToXlsx,
+  docDocxExtractTablesCsv,
+  docDocxExtractText,
   docDocxFindReplace,
   docDocxInspect,
+  docDocxUpdateMetadata,
   docExtractOfficeMedia,
   docPptxInspect,
   docSpreadsheetInspect,
@@ -53,6 +57,9 @@ export function WordDocxTab({
   const [replaceText, setReplaceText] = useState("");
   const [removeComments, setRemoveComments] = useState(false);
   const [outName, setOutName] = useState("edited.docx");
+  const [metaTitle, setMetaTitle] = useState("");
+  const [metaAuthor, setMetaAuthor] = useState("");
+  const [metaSubject, setMetaSubject] = useState("");
   const [busy, setBusy] = useState(false);
 
   const handleOpen = async () => {
@@ -62,9 +69,83 @@ export function WordDocxTab({
     try {
       const inspected = await docDocxInspect(picked[0]);
       setInfo(inspected);
+      setMetaTitle(inspected.metadata.title ?? "");
+      setMetaAuthor(inspected.metadata.author ?? "");
+      setMetaSubject(inspected.metadata.subject ?? "");
       const stem = inspected.fileName.replace(/\.docx$/i, "");
       setOutName(`${stem}-edited.docx`);
       onSuccess(`Inspected ${inspected.fileName}.`);
+    } catch (err) {
+      onError(String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleUpdateMetadata = async () => {
+    if (!info) return;
+    const dir = outputDir || (await onEnsureOutputDir());
+    if (!dir) return;
+    const stem = info.fileName.replace(/\.docx$/i, "");
+    setBusy(true);
+    try {
+      const out = await docDocxUpdateMetadata({
+        path: info.path,
+        outputDir: dir,
+        outputName: `${stem}-metadata.docx`,
+        title: metaTitle,
+        author: metaAuthor,
+        subject: metaSubject,
+        overwritePolicy,
+      });
+      onSuccess("Saved DOCX copy with updated core metadata.", out);
+      onRecord("DOCX Edit Metadata", `${stem}-metadata.docx`);
+    } catch (err) {
+      onError(String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExtractTables = async () => {
+    if (!info) return;
+    const dir = outputDir || (await onEnsureOutputDir());
+    if (!dir) return;
+    setBusy(true);
+    try {
+      const files = await docDocxExtractTablesCsv({
+        path: info.path,
+        outputDir: dir,
+        overwritePolicy,
+      });
+      if (files.length === 0) {
+        onSuccess("No tables found in this DOCX document.");
+      } else {
+        onSuccess(`Exported ${files.length} table(s) to CSV.`, files[0]);
+        onRecord("Extract DOCX Tables", info.fileName);
+      }
+    } catch (err) {
+      onError(String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExtractText = async () => {
+    if (!info) return;
+    const dir = outputDir || (await onEnsureOutputDir());
+    if (!dir) return;
+    const stem = info.fileName.replace(/\.docx$/i, "");
+    setBusy(true);
+    try {
+      const out = await docDocxExtractText({
+        path: info.path,
+        outputDir: dir,
+        outputName: `${stem}.txt`,
+        overwritePolicy,
+      });
+      onSuccess("Saved extracted plain text from DOCX.", out);
+      onRecord("Extract DOCX Text", `${stem}.txt`);
     } catch (err) {
       onError(String(err));
     } finally {
@@ -208,16 +289,30 @@ export function WordDocxTab({
                   </div>
                 </div>
               )}
+              {info.hyperlinks.length > 0 && (
+                <div className="space-y-1">
+                  <p className="font-medium text-[var(--text-primary)]">
+                    Hyperlinks ({info.hyperlinks.length})
+                  </p>
+                  <ul className="max-h-24 space-y-0.5 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2 font-mono text-[11px] text-[var(--text-muted)]">
+                    {info.hyperlinks.map((link, i) => (
+                      <li key={`${link}-${i}`} className="truncate">
+                        {link}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="pb-2">
-              <h3 className="text-sm font-medium text-[var(--text-primary)]">Targeted XML Edit & Media</h3>
+              <h3 className="text-sm font-medium text-[var(--text-primary)]">Targeted XML Edit & Export</h3>
             </CardHeader>
             <CardContent className="space-y-2.5 text-xs">
               <p className="text-[var(--text-muted)]">
-                Writes a new copy while keeping all untouched ZIP parts, styles, and media intact.
+                Writes a new copy while keeping untouched ZIP parts intact. Note: matches text within single XML runs (words split across formatting runs are not merged).
               </p>
               <input
                 value={findText}
@@ -249,6 +344,17 @@ export function WordDocxTab({
                 <Button size="sm" onClick={handleReplace} disabled={busy || (!findText && !removeComments)}>
                   Save Updated Copy
                 </Button>
+                <Button size="sm" variant="secondary" onClick={handleExtractText} disabled={busy}>
+                  Save Plain Text (.txt)
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={handleExtractTables}
+                  disabled={busy || info.tableCount === 0}
+                >
+                  Extract Tables as CSV ({info.tableCount})
+                </Button>
                 <Button
                   size="sm"
                   variant="secondary"
@@ -257,6 +363,30 @@ export function WordDocxTab({
                 >
                   <ImageDown className="h-3.5 w-3.5" />
                   Extract Embedded Media ({info.embeddedImageCount})
+                </Button>
+              </div>
+              <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-3">
+                <p className="font-medium text-[var(--text-primary)]">Edit Core Metadata</p>
+                <input
+                  value={metaTitle}
+                  onChange={(e) => setMetaTitle(e.target.value)}
+                  placeholder="Title"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1"
+                />
+                <input
+                  value={metaAuthor}
+                  onChange={(e) => setMetaAuthor(e.target.value)}
+                  placeholder="Author"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1"
+                />
+                <input
+                  value={metaSubject}
+                  onChange={(e) => setMetaSubject(e.target.value)}
+                  placeholder="Subject"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1"
+                />
+                <Button size="sm" variant="secondary" onClick={handleUpdateMetadata} disabled={busy}>
+                  Save Metadata Copy
                 </Button>
               </div>
             </CardContent>
@@ -280,16 +410,20 @@ export function SpreadsheetTab({
   const [wbInfo, setWbInfo] = useState<SpreadsheetInfo | null>(null);
   const [activeSheet, setActiveSheet] = useState(0);
   const [delimiter, setDelimiter] = useState(",");
+  const [csvPreviewRows, setCsvPreviewRows] = useState<string[][]>([]);
   const [cleanOpts, setCleanOpts] = useState<CsvCleanOptions>({
     delimiter: ",",
     outputDelimiter: ",",
     trimWhitespace: true,
     removeEmptyRows: true,
+    removeEmptyColumns: false,
     removeDuplicates: true,
     normalizeHeaders: false,
     findText: "",
     replaceText: "",
     sortColumn: null,
+    filterColumn: null,
+    filterContains: "",
   });
   const [cleanReport, setCleanReport] = useState<CsvCleanReport | null>(null);
   const [splitRows, setSplitRows] = useState(500);
@@ -315,8 +449,12 @@ export function SpreadsheetTab({
       }
     } else {
       setWbInfo(null);
-      setDelimiter(p.toLowerCase().endsWith(".tsv") ? "tab" : ",");
-      setCleanOpts((o) => ({ ...o, delimiter: p.toLowerCase().endsWith(".tsv") ? "tab" : "," }));
+      const d = p.toLowerCase().endsWith(".tsv") ? "tab" : ",";
+      setDelimiter(d);
+      setCleanOpts((o) => ({ ...o, delimiter: d, outputDelimiter: d }));
+      docCsvPreview({ path: p, delimiter: d, maxRows: 12 })
+        .then(setCsvPreviewRows)
+        .catch(() => setCsvPreviewRows([]));
       onSuccess("Selected delimited text file for CSV/TSV tools.");
     }
   };
@@ -523,8 +661,22 @@ export function SpreadsheetTab({
               </tbody>
             </table>
             <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-              Showing up to 50 preview rows. Note: CSV/TSV exports contain evaluated values only (formulas & Excel styling are not exported to plain text).
+              Showing up to 50 preview rows. Note: CSV/TSV exports contain evaluated values only (formulas &amp; Excel styling are not exported to plain text).
             </p>
+            {currentSheet.formulaPreview.length > 0 && (
+              <div className="mt-3 rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2.5 text-[11px]">
+                <p className="mb-1 font-medium text-[var(--text-primary)]">
+                  Formula Cells (first {currentSheet.formulaPreview.length} of {currentSheet.formulaCount})
+                </p>
+                <div className="max-h-28 space-y-0.5 overflow-auto font-mono text-[var(--text-secondary)]">
+                  {currentSheet.formulaPreview.map((fc, i) => (
+                    <p key={i}>
+                      R{fc.row}C{fc.col}: {fc.formula}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
@@ -564,10 +716,46 @@ export function SpreadsheetTab({
                 <label className="flex items-center gap-1.5">
                   <input
                     type="checkbox"
+                    checked={cleanOpts.removeEmptyColumns}
+                    onChange={(e) => setCleanOpts((o) => ({ ...o, removeEmptyColumns: e.target.checked }))}
+                  />
+                  Remove empty columns
+                </label>
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
                     checked={cleanOpts.normalizeHeaders}
                     onChange={(e) => setCleanOpts((o) => ({ ...o, normalizeHeaders: e.target.checked }))}
                   />
                   Normalize headers
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="space-y-1">
+                  <span className="text-[var(--text-muted)]">Input delimiter</span>
+                  <select
+                    value={cleanOpts.delimiter}
+                    onChange={(e) => setCleanOpts((o) => ({ ...o, delimiter: e.target.value }))}
+                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                  >
+                    <option value=",">Comma (,)</option>
+                    <option value=";">Semicolon (;)</option>
+                    <option value="tab">Tab (TSV)</option>
+                    <option value="|">Pipe (|)</option>
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="text-[var(--text-muted)]">Output delimiter</span>
+                  <select
+                    value={cleanOpts.outputDelimiter}
+                    onChange={(e) => setCleanOpts((o) => ({ ...o, outputDelimiter: e.target.value }))}
+                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                  >
+                    <option value=",">Comma (,)</option>
+                    <option value=";">Semicolon (;)</option>
+                    <option value="tab">Tab (TSV)</option>
+                    <option value="|">Pipe (|)</option>
+                  </select>
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -582,6 +770,40 @@ export function SpreadsheetTab({
                   onChange={(e) => setCleanOpts((o) => ({ ...o, replaceText: e.target.value }))}
                   placeholder="Replace with..."
                   className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  value={cleanOpts.sortColumn ?? ""}
+                  onChange={(e) =>
+                    setCleanOpts((o) => ({
+                      ...o,
+                      sortColumn: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                    }))
+                  }
+                  placeholder="Sort col # (0+)"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  value={cleanOpts.filterColumn ?? ""}
+                  onChange={(e) =>
+                    setCleanOpts((o) => ({
+                      ...o,
+                      filterColumn: e.target.value === "" ? null : Math.max(0, Number(e.target.value)),
+                    }))
+                  }
+                  placeholder="Filter col #"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                />
+                <input
+                  value={cleanOpts.filterContains}
+                  onChange={(e) => setCleanOpts((o) => ({ ...o, filterContains: e.target.value }))}
+                  placeholder="Filter contains..."
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -620,6 +842,26 @@ export function SpreadsheetTab({
               <Button size="sm" onClick={handleSplitCsv} disabled={busy}>
                 Split CSV
               </Button>
+              {csvPreviewRows.length > 0 && (
+                <div className="overflow-x-auto rounded border border-[var(--border-subtle)] pt-1">
+                  <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    Input Preview (first {csvPreviewRows.length} rows)
+                  </p>
+                  <table className="w-full text-left font-mono text-[10px]">
+                    <tbody>
+                      {csvPreviewRows.map((row, ri) => (
+                        <tr key={ri} className="border-t border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                          {row.map((cell, ci) => (
+                            <td key={ci} className="max-w-[140px] truncate px-2 py-1">
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

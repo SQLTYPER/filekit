@@ -38,6 +38,18 @@ pub struct MarkdownAnalysis {
     pub toc_markdown: String,
     pub links: Vec<String>,
     pub image_refs: Vec<String>,
+    pub validation_warnings: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LoadedTextFile {
+    pub path: String,
+    pub file_name: String,
+    pub content: String,
+    pub is_valid_utf8: bool,
+    pub byte_size: usize,
+    pub truncated: bool,
 }
 
 pub fn compute_text_stats(text: &str) -> TextStats {
@@ -191,13 +203,65 @@ pub fn analyze_markdown(markdown: &str) -> MarkdownAnalysis {
         .collect::<Vec<_>>()
         .join("\n");
 
+    let mut validation_warnings = Vec::new();
+    let fence_count = markdown
+        .lines()
+        .filter(|l| l.trim_start().starts_with("```"))
+        .count();
+    if fence_count % 2 != 0 {
+        validation_warnings.push("Unclosed fenced code block (odd number of ``` markers).".to_string());
+    }
+    if links.iter().any(|l| l.trim().is_empty()) {
+        validation_warnings.push("One or more Markdown links have an empty destination URL.".to_string());
+    }
+    if image_refs.iter().any(|u| u.trim().is_empty()) {
+        validation_warnings.push("One or more image references have an empty URL/path.".to_string());
+    }
+    let mut prev_lvl: Option<u8> = None;
+    for (lvl, title) in &headings {
+        if let Some(prev) = prev_lvl {
+            if *lvl > prev + 1 {
+                validation_warnings.push(format!(
+                    "Heading level skipped: H{prev} → H{lvl} ('{title}')."
+                ));
+            }
+        }
+        prev_lvl = Some(*lvl);
+    }
+
     MarkdownAnalysis {
         safe_html: raw_html,
         headings,
         toc_markdown,
         links,
         image_refs,
+        validation_warnings,
     }
+}
+
+/// Safely loads a text file into the editor (capped at 2 MiB) and reports UTF-8 validity.
+pub fn read_text_file_safe(raw_path: &str, max_bytes: usize) -> Result<LoadedTextFile, String> {
+    let canonical = super::check_office_file(raw_path)?;
+    let bytes = fs::read(&canonical).map_err(|e| format!("Failed reading text file: {e}"))?;
+    let cap = max_bytes.clamp(1024, 2 * 1024 * 1024);
+    let truncated = bytes.len() > cap;
+    let slice = if truncated { &bytes[..cap] } else { &bytes[..] };
+    let (content, is_valid_utf8) = match std::str::from_utf8(slice) {
+        Ok(s) => (s.to_string(), true),
+        Err(_) => (String::from_utf8_lossy(slice).into_owned(), false),
+    };
+    let file_name = canonical
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    Ok(LoadedTextFile {
+        path: crate::security::path_validation::strip_verbatim_prefix(&canonical),
+        file_name,
+        content,
+        is_valid_utf8,
+        byte_size: bytes.len(),
+        truncated,
+    })
 }
 
 pub fn wrap_html_document(title: &str, body_html: &str) -> String {

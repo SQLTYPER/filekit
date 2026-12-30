@@ -38,10 +38,10 @@ All toolkits process files locally in Rust using the shared Phase 1 processing e
 
 ## Phase 5 — Document Toolkit — Complete
 - Pure-Rust engine using `quick-xml` v0.43, `calamine` v0.41, `rust_xlsxwriter` v0.107, `pulldown-cmark` v0.13, `csv` v1.4, and `encoding_rs` v0.8 (reusing Phase 2 `lopdf` for PDF generation).
-- Batch converter (DOCX/PPTX→TXT/MD/HTML/PDF, MD↔HTML, TXT/HTML→PDF, ODT/RTF/EPUB→TXT, XLSX/XLS/ODS↔CSV/TSV), optional passive LibreOffice detection for high-fidelity Office→PDF.
-- DOCX inspector, targeted XML find & replace + comment removal, embedded media extraction (`word/media/*`, `ppt/media/*`), PPTX slide + speaker notes inspector.
-- Spreadsheet/CSV workstation (XLSX/XLS/ODS sheet preview + formula counts, CSV↔XLSX, clean/dedup/normalize/sort/merge/split with flexible writer).
-- Text stats & transforms, encoding converter (UTF-8, Windows-1252, UTF-16LE/BE), sanitized CommonMark Markdown preview (`sandbox=""` iframe) + TOC/links/image refs + HTML→MD, unified read-only Document Inspector.
+- Batch converter (DOCX/PPTX→TXT/MD/HTML/PDF, MD↔HTML, TXT/HTML→PDF, ODT/RTF/EPUB→TXT, XLSX/XLS/ODS→CSV/TSV/PDF, CSV/TSV→XLSX) with per-file progress, cancellation, output suffix naming, and passive LibreOffice detection.
+- DOCX inspector (with hyperlinks), targeted XML find & replace, core metadata editor, comment removal, table→CSV export, plain-text export, embedded media extraction (`word/media/*`, `ppt/media/*`), PPTX slide + speaker notes inspector.
+- Spreadsheet/CSV workstation (XLSX/XLS/ODS sheet preview + formula cell listing, CSV↔XLSX, input preview, clean/dedup/normalize/remove-empty-cols/filter/sort/delimiter/merge/split with flexible writer).
+- Text stats & transforms, file loader + UTF-8 check, line-number gutter, encoding converter (UTF-8, Windows-1252, UTF-16LE/BE), sanitized CommonMark Markdown preview (`sandbox=""` iframe) + lint warnings + TOC/links/image refs + HTML→MD, unified read-only Document Inspector with JSON report & media export.
 - Honestly documented gaps: legacy binary `.doc`, `PDF→DOCX`, full PPTX slide editing/rendering, and high-fidelity Office→PDF without optional LibreOffice.
 
 ## Phase 6 — Developer Toolkit
