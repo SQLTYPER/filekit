@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   CheckCircle2,
@@ -8,6 +8,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { revealInExplorer } from "@/services/fileService";
@@ -15,6 +16,7 @@ import { useAppState } from "@/stores/appStore";
 import { useNotifications } from "@/stores/notificationStore";
 import type { JobRecord } from "@/types/processing";
 import { formatDateTime } from "@/utils/format";
+import { translateError } from "@/utils/friendlyError";
 import { SPRING_PANEL } from "@/utils/motion";
 
 export function ProcessingQueueDrawer({
@@ -26,6 +28,7 @@ export function ProcessingQueueDrawer({
 }) {
   const { activeJobs, jobHistory, cancelJob, clearJobHistory } = useAppState();
   const { notify } = useNotifications();
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -47,6 +50,7 @@ export function ProcessingQueueDrawer({
   };
 
   const handleClear = async () => {
+    setConfirmClearOpen(false);
     await clearJobHistory();
     notify({
       tone: "info",
@@ -87,7 +91,7 @@ export function ProcessingQueueDrawer({
               </div>
               <div className="flex items-center gap-1">
                 {jobHistory.length > 0 && (
-                  <Button size="sm" variant="ghost" onClick={() => void handleClear()}>
+                  <Button size="sm" variant="ghost" onClick={() => setConfirmClearOpen(true)}>
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Clear
                   </Button>
@@ -135,6 +139,17 @@ export function ProcessingQueueDrawer({
               </section>
             </div>
           </motion.aside>
+          <ConfirmDialog
+            open={confirmClearOpen}
+            title="Clear processing history?"
+            description={`This removes ${jobHistory.length} recorded job(s) from your queue history.`}
+            consequence="Your original and exported output files on disk will NOT be deleted."
+            confirmLabel="Clear history"
+            cancelLabel="Keep history"
+            destructive
+            onCancel={() => setConfirmClearOpen(false)}
+            onConfirm={() => void handleClear()}
+          />
         </motion.div>
       )}
     </AnimatePresence>
@@ -195,7 +210,11 @@ function JobCard({
       )}
 
       {job.errorSummary && (
-        <p className="text-[11px] text-text-secondary">{job.errorSummary}</p>
+        <p className="text-[11px] text-text-secondary">
+          {job.status === "failed"
+            ? `${translateError(job.errorSummary).title} — ${translateError(job.errorSummary).explanation}`
+            : job.errorSummary}
+        </p>
       )}
 
       <div className="flex items-center justify-between gap-2 pt-0.5 text-[10px] text-text-muted">

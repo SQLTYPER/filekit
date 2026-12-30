@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { getRouteMeta } from "@/app/routes";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAppState } from "@/stores/appStore";
@@ -19,6 +21,7 @@ interface RecentActionItem {
  */
 export function RecentActionsStrip() {
   const { jobHistory, navigate, clearJobHistory } = useAppState();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const seen = new Map<string, RecentActionItem>();
   for (const job of jobHistory) {
@@ -46,7 +49,7 @@ export function RecentActionsStrip() {
         <h2 id="repeat-actions-heading" className="text-sm font-semibold text-text-primary">
           Recent actions — Repeat quickly
         </h2>
-        <Button size="sm" variant="ghost" onClick={() => void clearJobHistory()}>
+        <Button size="sm" variant="ghost" onClick={() => setConfirmOpen(true)}>
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           Clear history
         </Button>
@@ -69,6 +72,20 @@ export function RecentActionsStrip() {
           ))}
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Clear recent actions?"
+        description="This clears your local list of recent operations shown on the Dashboard."
+        consequence="None of your files on disk will be affected."
+        confirmLabel="Clear history"
+        cancelLabel="Keep history"
+        destructive
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          void clearJobHistory();
+        }}
+      />
     </section>
   );
 }
