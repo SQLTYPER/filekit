@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  BookOpen,
   CheckCircle2,
   Cpu,
   FolderOpen,
   HardDrive,
   Info,
+  Keyboard,
   Lock,
   Monitor,
   Moon,
@@ -15,6 +17,7 @@ import {
 } from "lucide-react";
 import { HelpTip } from "@/components/common/HelpTip";
 import { PageHeader } from "@/components/common/PageHeader";
+import { ShortcutTable } from "@/components/common/ShortcutTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -51,7 +54,7 @@ const THEME_OPTIONS: readonly {
 export function SettingsPage() {
   const { settings, isSaving, error: settingsError, updateSettings, resetSettings } = useSettings();
   const { theme, systemScheme, setTheme } = useTheme();
-  const { recordActivity } = useAppState();
+  const { recordActivity, navigate, openOnboarding } = useAppState();
   const native = isNativeRuntime();
 
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
@@ -172,15 +175,23 @@ export function SettingsPage() {
                 Choose clean recommended defaults or full technical controls. Nothing is ever removed.
               </p>
             </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                void updateSettings({ onboardingComplete: false });
-              }}
-            >
-              Replay welcome guide
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => navigate("help")}>
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                Help Centre
+              </Button>
+              <Button variant="secondary" size="sm" onClick={openOnboarding}>
+                Replay welcome guide
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={settings.dismissedTips.length === 0}
+                onClick={() => void updateSettings({ dismissedTips: [] })}
+              >
+                Reset dismissed tips ({settings.dismissedTips.length})
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-2 text-xs">
@@ -535,6 +546,29 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* Keyboard Shortcuts */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Keyboard className="h-4 w-4 text-accent" aria-hidden="true" />
+              <div>
+                <h2 className="text-base font-semibold text-text-primary">Keyboard Shortcuts</h2>
+                <p className="text-xs text-text-secondary">
+                  Synchronized directly with FileKit&apos;s active shortcut bindings on Windows.
+                </p>
+              </div>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => navigate("help")}>
+              Open Help Centre
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <ShortcutTable compact />
+        </CardContent>
+      </Card>
+
       {/* About */}
       <Card>
         <CardHeader>
@@ -548,7 +582,7 @@ export function SettingsPage() {
             <div className="rounded-lg border border-border-subtle bg-inset/60 p-3">
               <dt className="text-text-muted">Version</dt>
               <dd className="mt-1 font-mono font-medium text-text-primary">
-                v{appInfo?.version ?? "0.1.0"}
+                v{appInfo?.version ?? "0.9.0"}
               </dd>
             </div>
             <div className="rounded-lg border border-border-subtle bg-inset/60 p-3">

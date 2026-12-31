@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowRight, FileText, Moon, Search, Star, Sun, Trash2 } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, FileText, Keyboard, Moon, Search, Sparkles, Star, Sun, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { ROUTES } from "@/app/routes";
 import { ACTION_CATALOG } from "@/data/actionCatalog";
@@ -15,6 +15,7 @@ interface PaletteAction {
   description: string;
   group: string;
   keywords: string[];
+  shortcut?: string;
   onSelect: () => void;
 }
 
@@ -22,6 +23,7 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
   const {
     commandPaletteOpen,
     setCommandPaletteOpen,
+    openOnboarding,
     navigate,
     selectedFiles,
     recentFiles,
@@ -44,6 +46,7 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
         description: route.description,
         group: fav ? "Favourite" : route.isToolkit ? "Toolkits" : "Navigation",
         keywords: [...route.keywords, ...(fav ? ["favourite", "pinned", "star"] : [])],
+        shortcut: route.id === "help" ? "F1" : route.id === "settings" ? "Ctrl+," : undefined,
         onSelect: () => navigate(route.id),
       };
     });
@@ -61,6 +64,23 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
             },
           ]
         : []),
+      {
+        id: "action-shortcuts",
+        label: "View keyboard shortcuts",
+        description: "Open the verified shortcut reference synchronized with FileKit.",
+        group: "Help",
+        keywords: ["shortcuts", "keyboard", "hotkeys", "keys", "ctrl", "f1"],
+        shortcut: "F1",
+        onSelect: () => navigate("help"),
+      },
+      {
+        id: "action-welcome-tour",
+        label: "Replay welcome guide",
+        description: "Open the 6-step FileKit first-time onboarding tour.",
+        group: "Help",
+        keywords: ["tour", "onboarding", "welcome", "intro", "guide", "beginner"],
+        onSelect: () => openOnboarding(),
+      },
       {
         id: "action-toggle-theme",
         label: `Switch to ${resolvedTheme === "dark" ? "Light" : "Dark"} theme`,
@@ -125,6 +145,7 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
     favourites,
     navigate,
     onOpenQueue,
+    openOnboarding,
     recentFiles,
     recordActivity,
     resolvedTheme,
@@ -225,9 +246,33 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
 
             <div className="fk-scroll max-h-[56vh] p-2">
               {filtered.length === 0 ? (
-                <p className="px-3 py-8 text-center text-xs text-text-muted">
-                  No matching toolkits or actions found.
-                </p>
+                <div className="space-y-3 px-3 py-8 text-center">
+                  <p className="text-xs font-medium text-text-primary">
+                    No matching tools or actions found.
+                  </p>
+                  <p className="text-[11px] text-text-muted">
+                    Try another search term, or browse step-by-step guides in the Help Centre.
+                  </p>
+                  <div className="flex justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setQuery("")}
+                      className="rounded-lg border border-border-default bg-surface px-3 py-1.5 text-xs text-text-primary hover:bg-surface-hover"
+                    >
+                      Clear search
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigate("help");
+                        setCommandPaletteOpen(false);
+                      }}
+                      className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-contrast"
+                    >
+                      Open Help Centre
+                    </button>
+                  </div>
+                </div>
               ) : (
                 <ul role="listbox" aria-label="Matching commands" className="space-y-0.5">
                   {filtered.map((item, idx) => {
@@ -256,6 +301,12 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
                                 ) : (
                                   <Moon className="h-4 w-4" aria-hidden="true" />
                                 )
+                              ) : item.id === "action-shortcuts" ? (
+                                <Keyboard className="h-4 w-4" aria-hidden="true" />
+                              ) : item.id === "action-welcome-tour" ? (
+                                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                              ) : item.id === "nav-help" ? (
+                                <BookOpen className="h-4 w-4" aria-hidden="true" />
                               ) : item.id === "action-open-queue" ? (
                                 <Activity className="h-4 w-4" aria-hidden="true" />
                               ) : item.id.startsWith("recent-") ? (
@@ -276,9 +327,16 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
                               <p className="truncate text-xs text-text-muted">{item.description}</p>
                             </div>
                           </div>
-                          <span className="shrink-0 rounded border border-border-subtle bg-surface px-1.5 py-0.5 text-[10px] font-medium text-text-muted">
-                            {item.group}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            {item.shortcut && (
+                              <kbd className="rounded border border-border-default bg-inset px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
+                                {item.shortcut}
+                              </kbd>
+                            )}
+                            <span className="rounded border border-border-subtle bg-surface px-1.5 py-0.5 text-[10px] font-medium text-text-muted">
+                              {item.group}
+                            </span>
+                          </div>
                         </button>
                       </li>
                     );

@@ -43,7 +43,7 @@ export function OutputDestinationSelector({
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-border-subtle bg-inset/50 p-3 text-xs">
+    <div data-walkthrough="output-destination" className="space-y-2 rounded-xl border border-border-subtle bg-inset/50 p-3 text-xs">
       <p className="font-medium text-text-primary">Where should FileKit save the result?</p>
       <div className="grid gap-1.5 sm:grid-cols-3" role="radiogroup" aria-label="Output destination">
         <button

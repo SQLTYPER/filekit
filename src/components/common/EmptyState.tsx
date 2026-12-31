@@ -7,6 +7,7 @@ export function EmptyState({
   title,
   description,
   action,
+  secondaryAction,
   compact = false,
   className,
 }: {
@@ -14,6 +15,7 @@ export function EmptyState({
   title: string;
   description: string;
   action?: ReactNode;
+  secondaryAction?: ReactNode;
   compact?: boolean;
   className?: string;
 }) {
@@ -30,7 +32,12 @@ export function EmptyState({
       </div>
       <p className="text-sm font-medium text-text-primary">{title}</p>
       <p className="mt-1 max-w-sm text-xs leading-relaxed text-text-secondary">{description}</p>
-      {action && <div className="mt-4">{action}</div>}
+      {(action || secondaryAction) && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {action}
+          {secondaryAction}
+        </div>
+      )}
     </div>
   );
 }

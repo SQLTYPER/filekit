@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, Copy, FolderOpen, FolderSearch, ShieldCheck, Star } from "lucide-react";
+import { EmptyState } from "@/components/common/EmptyState";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { cn } from "@/utils/cn";
 import { formatBytes } from "@/utils/format";
 
 export function InspectorPage() {
-  const { isFavourite, toggleFavourite, recordActivity } = useAppState();
+  const { isFavourite, toggleFavourite, recordActivity, navigate } = useAppState();
   const { notify } = useNotifications();
   const { settings } = useSettings();
   const native = isNativeRuntime();
@@ -98,17 +99,22 @@ export function InspectorPage() {
       />
 
       {!report ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-              <FolderSearch className="h-6 w-6" />
-            </div>
-            <p className="text-sm font-medium text-text-primary">Select a file to inspect</p>
-            <p className="max-w-md text-xs text-text-muted">
-              Only reliably verified metadata fields are shown. File contents never leave your device.
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={FolderSearch}
+          title="Select a file to inspect"
+          description="Only reliably verified metadata fields are shown. File contents never leave your device."
+          action={
+            <Button size="sm" onClick={() => void handleInspect()} disabled={!native || busy}>
+              <FolderOpen className="h-4 w-4" aria-hidden="true" />
+              {busy ? "Inspecting…" : "Inspect File"}
+            </Button>
+          }
+          secondaryAction={
+            <Button size="sm" variant="secondary" onClick={() => navigate("help")}>
+              How inspection works
+            </Button>
+          }
+        />
       ) : (
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">

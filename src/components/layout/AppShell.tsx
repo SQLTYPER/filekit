@@ -1,24 +1,59 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { CommandPalette } from "@/components/common/CommandPalette";
 import { GlobalDropOverlay } from "@/components/common/GlobalDropOverlay";
 import { ProcessingQueueDrawer } from "@/components/common/ProcessingQueueDrawer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { TitleBar } from "@/components/layout/TitleBar";
+import { isTypingTarget } from "@/data/shortcuts";
+import { useFileSelection } from "@/hooks/useFileSelection";
+import { useAppState } from "@/stores/appStore";
+import { useSettings } from "@/stores/settingsStore";
+
+const OnboardingModal = lazy(() =>
+  import("@/components/common/OnboardingModal").then((m) => ({ default: m.OnboardingModal }))
+);
+const WalkthroughOverlay = lazy(() =>
+  import("@/components/common/WalkthroughOverlay").then((m) => ({ default: m.WalkthroughOverlay }))
+);
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
+  const { navigate, onboardingOpen, closeOnboarding, activeWalkthroughId } = useAppState();
+  const { settings, isLoaded } = useSettings();
+  const { pickFiles } = useFileSelection();
+
+  const showOnboarding = onboardingOpen || (isLoaded && !settings.onboardingComplete);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && mobileMenuOpen) {
         setMobileMenuOpen(false);
+        return;
+      }
+
+      if (event.key === "F1") {
+        event.preventDefault();
+        navigate("help");
+        return;
+      }
+
+      // Skip shortcuts that could interfere with normal typing inside form controls.
+      if (isTypingTarget(event.target)) return;
+
+      if ((event.ctrlKey || event.metaKey) && event.key === ",") {
+        event.preventDefault();
+        navigate("settings");
+      } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "o") {
+        event.preventDefault();
+        navigate("dashboard");
+        void pickFiles();
       }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, navigate, pickFiles]);
 
   return (
     <div className="fk-ambient-canvas flex h-full w-full overflow-hidden text-text-primary">
@@ -70,6 +105,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       <CommandPalette onOpenQueue={() => setQueueOpen(true)} />
       <ProcessingQueueDrawer open={queueOpen} onClose={() => setQueueOpen(false)} />
       <GlobalDropOverlay />
+      {showOnboarding && (
+        <Suspense fallback={null}>
+          <OnboardingModal open={showOnboarding} onClose={closeOnboarding} />
+        </Suspense>
+      )}
+      {activeWalkthroughId && (
+        <Suspense fallback={null}>
+          <WalkthroughOverlay />
+        </Suspense>
+      )}
     </div>
   );
 }

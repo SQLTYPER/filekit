@@ -415,6 +415,7 @@ export function PdfToolkitPage() {
 
       {/* Tab strip */}
       <div
+        data-walkthrough="pdf-tabs"
         role="tablist"
         aria-label="PDF operations"
         className="flex flex-wrap gap-1.5 rounded-xl border border-border-subtle bg-sidebar/70 p-1.5"

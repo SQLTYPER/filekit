@@ -47,6 +47,9 @@ const OcrToolkitPage = lazy(() =>
 const AdvancedToolkitPage = lazy(() =>
   import("@/features/advanced/AdvancedToolkitPage").then((m) => ({ default: m.AdvancedToolkitPage }))
 );
+const HelpCenterPage = lazy(() =>
+  import("@/features/help/HelpCenterPage").then((m) => ({ default: m.HelpCenterPage }))
+);
 const SettingsPage = lazy(() =>
   import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage }))
 );
@@ -79,6 +82,8 @@ function renderRoute(route: RouteId) {
       return <OcrToolkitPage />;
     case "advanced":
       return <AdvancedToolkitPage />;
+    case "help":
+      return <HelpCenterPage />;
     case "settings":
       return <SettingsPage />;
   }

@@ -73,7 +73,7 @@ export function RecentPage() {
             compact
             icon={Layers}
             title="No processing jobs recorded"
-            description="Completed, failed, and cancelled jobs from future toolkits will be stored here locally."
+            description="Completed, failed, and cancelled jobs from your local toolkits will appear here."
           />
         ) : (
           <Card>

@@ -119,6 +119,15 @@ export const ROUTES: readonly RouteMeta[] = [
     keywords: ["hex", "binary", "integrity", "checksum", "structure", "split"],
   },
   {
+    id: "help",
+    label: "Help Centre",
+    shortLabel: "Help",
+    description: "Offline tutorials, contextual guides, troubleshooting, and keyboard shortcuts.",
+    section: "system",
+    isToolkit: false,
+    keywords: ["help", "guide", "docs", "tutorial", "faq", "shortcuts", "troubleshoot", "support"],
+  },
+  {
     id: "settings",
     label: "Settings",
     shortLabel: "Settings",

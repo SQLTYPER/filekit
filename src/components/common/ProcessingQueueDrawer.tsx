@@ -31,13 +31,13 @@ export function ProcessingQueueDrawer({
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || confirmClearOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, confirmClearOpen, onClose]);
 
   const handleCancel = async (jobId: string, label: string) => {
     const ok = await cancelJob(jobId);
@@ -109,9 +109,12 @@ export function ProcessingQueueDrawer({
                   Active ({activeJobs.length})
                 </h3>
                 {activeJobs.length === 0 ? (
-                  <p className="rounded-lg border border-border-subtle bg-inset/50 px-3 py-4 text-center text-xs text-text-muted">
-                    No jobs running right now. Operations continue here while you switch toolkits.
-                  </p>
+                  <div className="space-y-1 rounded-xl border border-dashed border-border-default bg-inset/50 px-3 py-5 text-center text-xs">
+                    <p className="font-medium text-text-primary">Nothing is processing right now.</p>
+                    <p className="text-[11px] text-text-muted">
+                      Import a file and start a task to track live progress and cancellations here.
+                    </p>
+                  </div>
                 ) : (
                   activeJobs.map((job) => (
                     <JobCard
@@ -130,9 +133,12 @@ export function ProcessingQueueDrawer({
                   History ({jobHistory.length})
                 </h3>
                 {jobHistory.length === 0 ? (
-                  <p className="rounded-lg border border-border-subtle bg-inset/50 px-3 py-4 text-center text-xs text-text-muted">
-                    Completed, failed, and cancelled jobs will appear here.
-                  </p>
+                  <div className="space-y-1 rounded-xl border border-dashed border-border-default bg-inset/50 px-3 py-5 text-center text-xs">
+                    <p className="font-medium text-text-primary">No processing history yet.</p>
+                    <p className="text-[11px] text-text-muted">
+                      Completed, failed, and cancelled jobs will appear here locally.
+                    </p>
+                  </div>
                 ) : (
                   jobHistory.slice(0, 40).map((job) => <JobCard key={job.jobId} job={job} />)
                 )}

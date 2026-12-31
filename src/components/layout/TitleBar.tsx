@@ -1,4 +1,4 @@
-import { Activity, Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
+import { Activity, HelpCircle, Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
 import { getRouteMeta } from "@/app/routes";
 import { PrivacyBadge } from "@/components/common/PrivacyBadge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ export function TitleBar({
   onToggleMobileMenu: () => void;
   onOpenQueue: () => void;
 }) {
-  const { activeRoute, selectedFiles, activeJobs, setCommandPaletteOpen } = useAppState();
+  const { activeRoute, navigate, selectedFiles, activeJobs, setCommandPaletteOpen } = useAppState();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const meta = getRouteMeta(activeRoute);
 
@@ -68,6 +68,7 @@ export function TitleBar({
 
         <button
           type="button"
+          data-walkthrough="queue-button"
           onClick={onOpenQueue}
           aria-label="Open processing queue"
           className={
@@ -90,6 +91,15 @@ export function TitleBar({
           </span>
         )}
         <PrivacyBadge compact className="hidden xl:inline-flex" />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Open Help Centre (F1)"
+          title="Help Centre (F1)"
+          onClick={() => navigate("help")}
+        >
+          <HelpCircle className="h-4 w-4" aria-hidden="true" />
+        </Button>
         <Button
           variant="ghost"
           size="icon"

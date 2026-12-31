@@ -408,6 +408,7 @@ export function ImageToolkitPage() {
 
       {/* Tab Navigation */}
       <div
+        data-walkthrough="image-tabs"
         role="tablist"
         aria-label="Image operations"
         className="flex flex-wrap gap-1.5 rounded-xl border border-border-subtle bg-sidebar/70 p-1.5"

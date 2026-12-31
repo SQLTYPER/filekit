@@ -1,6 +1,7 @@
 import {
   Archive,
   Binary,
+  BookOpen,
   Clock,
   Code2,
   FileText,
@@ -38,6 +39,7 @@ export const ROUTE_ICONS: Record<RouteId, LucideIcon> = {
   inspector: FolderSearch,
   ocr: ScanText,
   advanced: Binary,
+  help: BookOpen,
   settings: Settings,
 };
 

@@ -33,6 +33,9 @@ function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSett
       typeof raw?.onboardingComplete === "boolean"
         ? raw.onboardingComplete
         : DEFAULT_SETTINGS.onboardingComplete,
+    dismissedTips: Array.isArray(raw?.dismissedTips)
+      ? raw.dismissedTips.filter((t): t is string => typeof t === "string" && t.trim().length > 0)
+      : [],
     defaultOutputDirectory:
       typeof raw?.defaultOutputDirectory === "string" && raw.defaultOutputDirectory.trim()
         ? raw.defaultOutputDirectory

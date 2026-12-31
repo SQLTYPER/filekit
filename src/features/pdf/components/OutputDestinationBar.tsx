@@ -30,7 +30,7 @@ export function OutputDestinationBar({
   };
 
   return (
-    <div className="grid gap-3 rounded-xl border border-border-default bg-inset/60 p-4 md:grid-cols-12">
+    <div data-walkthrough="output-destination" className="grid gap-3 rounded-xl border border-border-default bg-inset/60 p-4 md:grid-cols-12">
       <div className="md:col-span-5">
         <label className="mb-1 block text-[11px] font-medium text-text-muted uppercase">
           Output folder

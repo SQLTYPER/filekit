@@ -5,6 +5,7 @@ export interface AppSettings {
   theme: ThemePreference;
   uiMode: UiMode;
   onboardingComplete: boolean;
+  dismissedTips: string[];
   defaultOutputDirectory: string | null;
   confirmBeforeOverwrite: boolean;
   autoCleanTempOnExit: boolean;
@@ -17,6 +18,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: "dark",
   uiMode: "beginner",
   onboardingComplete: false,
+  dismissedTips: [],
   defaultOutputDirectory: null,
   confirmBeforeOverwrite: true,
   autoCleanTempOnExit: true,

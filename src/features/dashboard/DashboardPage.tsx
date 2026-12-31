@@ -26,10 +26,10 @@ import { getRouteMeta } from "@/app/routes";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { EmptyState } from "@/components/common/EmptyState";
 import { FileDropZone } from "@/components/common/FileDropZone";
-import { OnboardingModal } from "@/components/common/OnboardingModal";
 import { PrivacyBadge } from "@/components/common/PrivacyBadge";
 import { RecentActionsStrip } from "@/components/common/RecentActionsStrip";
 import { SelectedFileCard } from "@/components/common/SelectedFileCard";
+import { SmartTip } from "@/components/common/SmartTip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -124,6 +124,7 @@ const QUICK_CATEGORIES: readonly QuickCategory[] = [
 export function DashboardPage() {
   const {
     navigate,
+    openOnboarding,
     selectedFiles,
     removeSelectedFile,
     clearSelectedFiles,
@@ -145,16 +146,13 @@ export function DashboardPage() {
     setDragOver,
   } = useFileSelection();
 
-  const { settings, isLoaded, updateSettings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const [taskQuery, setTaskQuery] = useState("");
-  const [tourOpen, setTourOpen] = useState(false);
 
   const matchingActions = useMemo(() => searchActions(taskQuery), [taskQuery]);
-  const showOnboarding = tourOpen || (isLoaded && !settings.onboardingComplete);
 
   return (
     <div className="mx-auto max-w-6xl space-y-7">
-      <OnboardingModal open={showOnboarding} onClose={() => setTourOpen(false)} />
 
       {/* Hero / Branding header */}
       <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border-default bg-surface/92 p-6 shadow-sm sm:flex-row sm:items-center">
@@ -204,16 +202,38 @@ export function DashboardPage() {
         </div>
       </section>
 
+      {/* Dismissible beginner tip */}
+      <SmartTip
+        id="dashboard-shortcuts-intro"
+        title="Quick ways to get around"
+        action={
+          <Button variant="ghost" size="sm" onClick={() => navigate("help")}>
+            Help Centre (F1)
+          </Button>
+        }
+      >
+        Drop any file anywhere on the window, press{" "}
+        <kbd className="rounded border border-border-default bg-surface px-1 font-mono text-[10px]">Ctrl+O</kbd>{" "}
+        to pick files, or{" "}
+        <kbd className="rounded border border-border-default bg-surface px-1 font-mono text-[10px]">Ctrl+K</kbd>{" "}
+        to jump to any tool.
+      </SmartTip>
+
       {/* Task-oriented universal action search */}
-      <section aria-labelledby="task-search-heading" className="space-y-3">
+      <section data-walkthrough="task-search" aria-labelledby="task-search-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="task-search-heading" className="flex items-center gap-2 text-sm font-semibold text-text-primary">
             <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
             What would you like to do today?
           </h2>
-          <Button variant="ghost" size="sm" onClick={() => setTourOpen(true)}>
-            Quick tour
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <Button variant="ghost" size="sm" onClick={() => navigate("help")}>
+              Help Centre
+            </Button>
+            <Button variant="ghost" size="sm" onClick={openOnboarding}>
+              Quick tour
+            </Button>
+          </div>
         </div>
 
         <div className="relative">
@@ -232,9 +252,22 @@ export function DashboardPage() {
         </div>
 
         {matchingActions.length === 0 ? (
-          <p className="rounded-xl border border-border-subtle bg-inset/50 px-4 py-3 text-xs text-text-muted">
-            No matching implemented tool found for &ldquo;{taskQuery}&rdquo;. Try simpler words like PDF, image, ZIP, video, QR, or duplicate.
-          </p>
+          <EmptyState
+            compact
+            icon={Search}
+            title="No matching tools found."
+            description={`Nothing matched "${taskQuery}". Try simpler words like PDF, image, ZIP, video, QR, or duplicate.`}
+            action={
+              <Button variant="primary" size="sm" onClick={() => setTaskQuery("")}>
+                Clear search
+              </Button>
+            }
+            secondaryAction={
+              <Button variant="secondary" size="sm" onClick={() => navigate("help")}>
+                Search Help Centre
+              </Button>
+            }
+          />
         ) : (
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {matchingActions.slice(0, 6).map((action) => (
@@ -265,7 +298,7 @@ export function DashboardPage() {
       </section>
 
       {/* Unified multi-file import workspace */}
-      <section aria-labelledby="intake-heading" className="space-y-3">
+      <section data-walkthrough="file-import" aria-labelledby="intake-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="intake-heading" className="text-sm font-semibold text-text-primary">

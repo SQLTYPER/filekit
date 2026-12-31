@@ -42,6 +42,12 @@ interface AppStateContextValue {
   navigate: (route: RouteId) => void;
   commandPaletteOpen: boolean;
   setCommandPaletteOpen: (open: boolean) => void;
+  onboardingOpen: boolean;
+  openOnboarding: () => void;
+  closeOnboarding: () => void;
+  activeWalkthroughId: string | null;
+  startWalkthrough: (id: string) => void;
+  stopWalkthrough: () => void;
   selectedFiles: SelectedFile[];
   addSelectedFiles: (files: SelectedFile[]) => void;
   removeSelectedFile: (fileId: string) => void;
@@ -104,6 +110,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const { settings, isLoaded, updateSettings } = useSettings();
   const [activeRoute, setActiveRoute] = useState<RouteId>("dashboard");
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [activeWalkthroughId, setActiveWalkthroughId] = useState<string | null>(null);
   const restoredRouteRef = useRef(false);
 
   const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([]);
@@ -207,6 +215,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         ? "FileKit — Every file. Every tool. One place."
         : `${meta.label} | FileKit`;
   }, [activeRoute]);
+
+  const openOnboarding = useCallback(() => setOnboardingOpen(true), []);
+  const closeOnboarding = useCallback(() => setOnboardingOpen(false), []);
+  const startWalkthrough = useCallback((id: string) => setActiveWalkthroughId(id), []);
+  const stopWalkthrough = useCallback(() => setActiveWalkthroughId(null), []);
 
   const recordActivity = useCallback((entry: Omit<ActivityEntry, "id" | "timestampUnixMs">) => {
     const nextEntry: ActivityEntry = {
@@ -312,6 +325,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       navigate,
       commandPaletteOpen,
       setCommandPaletteOpen,
+      onboardingOpen,
+      openOnboarding,
+      closeOnboarding,
+      activeWalkthroughId,
+      startWalkthrough,
+      stopWalkthrough,
       selectedFiles,
       addSelectedFiles,
       removeSelectedFile,
@@ -333,6 +352,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       activeRoute,
       navigate,
       commandPaletteOpen,
+      onboardingOpen,
+      openOnboarding,
+      closeOnboarding,
+      activeWalkthroughId,
+      startWalkthrough,
+      stopWalkthrough,
       selectedFiles,
       addSelectedFiles,
       removeSelectedFile,

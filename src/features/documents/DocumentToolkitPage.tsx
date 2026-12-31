@@ -270,7 +270,7 @@ export function DocumentToolkitPage() {
       </Card>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Document Toolkit sections">
+      <div data-walkthrough="document-tabs" className="flex flex-wrap gap-1.5" role="tablist" aria-label="Document Toolkit sections">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
