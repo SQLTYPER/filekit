@@ -58,15 +58,19 @@ interface AppStateContextValue {
   favourites: ToolkitId[];
   toggleFavourite: (toolkit: ToolkitId) => void;
   isFavourite: (toolkit: ToolkitId) => boolean;
-  activeJobs: JobRecord[];
-  jobHistory: JobRecord[];
-  cancelJob: (jobId: string) => Promise<boolean>;
-  clearJobHistory: () => Promise<void>;
   activity: ActivityEntry[];
   recordActivity: (entry: Omit<ActivityEntry, "id" | "timestampUnixMs">) => void;
 }
 
+interface JobsContextValue {
+  activeJobs: JobRecord[];
+  jobHistory: JobRecord[];
+  cancelJob: (jobId: string) => Promise<boolean>;
+  clearJobHistory: () => Promise<void>;
+}
+
 const AppStateContext = createContext<AppStateContextValue | null>(null);
+const JobsContext = createContext<JobsContextValue | null>(null);
 
 let workspaceStorePromise: Promise<Store> | null = null;
 function getWorkspaceStore(): Promise<Store> {
@@ -341,10 +345,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       favourites,
       toggleFavourite,
       isFavourite,
-      activeJobs,
-      jobHistory,
-      cancelJob,
-      clearJobHistory,
       activity,
       recordActivity,
     }),
@@ -368,22 +368,44 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       favourites,
       toggleFavourite,
       isFavourite,
-      activeJobs,
-      jobHistory,
-      cancelJob,
-      clearJobHistory,
       activity,
       recordActivity,
     ]
   );
 
-  return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
+  const jobsValue = useMemo<JobsContextValue>(
+    () => ({
+      activeJobs,
+      jobHistory,
+      cancelJob,
+      clearJobHistory,
+    }),
+    [activeJobs, jobHistory, cancelJob, clearJobHistory]
+  );
+
+  return (
+    <AppStateContext.Provider value={value}>
+      <JobsContext.Provider value={jobsValue}>{children}</JobsContext.Provider>
+    </AppStateContext.Provider>
+  );
 }
 
 export function useAppState(): AppStateContextValue {
   const ctx = useContext(AppStateContext);
   if (!ctx) {
     throw new Error("useAppState must be used inside AppStateProvider.");
+  }
+  return ctx;
+}
+
+/**
+ * Isolated subscription for live backend job progress & history.
+ * Prevents high-frequency progress ticks from re-rendering unrelated views.
+ */
+export function useJobs(): JobsContextValue {
+  const ctx = useContext(JobsContext);
+  if (!ctx) {
+    throw new Error("useJobs must be used inside AppStateProvider.");
   }
   return ctx;
 }

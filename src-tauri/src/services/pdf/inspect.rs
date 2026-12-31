@@ -13,11 +13,76 @@ use hayro_syntax::Pdf as HayroPdf;
 use image::codecs::jpeg::JpegEncoder;
 use image::{DynamicImage, RgbaImage};
 use lopdf::{Document, Object};
-use std::collections::HashSet;
+use sha2::{Digest, Sha256};
+use std::collections::{HashSet, VecDeque};
 use std::fs;
 use std::io::Cursor;
 use std::process::Command;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::UNIX_EPOCH;
+
+const MAX_CACHED_PDFS: usize = 4;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct PdfCacheKey {
+    path: std::path::PathBuf,
+    size_bytes: u64,
+    modified_ns: u128,
+    password_digest: Option<[u8; 32]>,
+}
+
+fn pdf_render_cache() -> &'static Mutex<VecDeque<(PdfCacheKey, Arc<HayroPdf>)>> {
+    static CACHE: OnceLock<Mutex<VecDeque<(PdfCacheKey, Arc<HayroPdf>)>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(VecDeque::new()))
+}
+
+fn get_or_load_hayro_pdf(
+    canonical: &std::path::Path,
+    password: Option<&str>,
+) -> Result<Arc<HayroPdf>, String> {
+    let meta = fs::metadata(canonical).map_err(|err| format!("Unable to stat PDF file: {err}"))?;
+    let modified_ns = meta
+        .modified()
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let password_digest = password.map(|pwd| {
+        let mut h = Sha256::new();
+        h.update(pwd.as_bytes());
+        h.finalize().into()
+    });
+    let key = PdfCacheKey {
+        path: canonical.to_path_buf(),
+        size_bytes: meta.len(),
+        modified_ns,
+        password_digest,
+    };
+
+    if let Ok(mut guard) = pdf_render_cache().lock() {
+        if let Some(pos) = guard.iter().position(|(k, _)| *k == key) {
+            let entry = guard.remove(pos).unwrap();
+            let pdf = Arc::clone(&entry.1);
+            guard.push_front(entry);
+            return Ok(pdf);
+        }
+    }
+
+    let bytes = load_pdf_bytes_for_hayro(canonical, password)?;
+    let pdf = Arc::new(
+        HayroPdf::new(Arc::new(bytes))
+            .map_err(|err| format!("Unable to render PDF with local engine: {err:?}"))?,
+    );
+
+    if let Ok(mut guard) = pdf_render_cache().lock() {
+        guard.retain(|(k, _)| *k != key);
+        guard.push_front((key, Arc::clone(&pdf)));
+        while guard.len() > MAX_CACHED_PDFS {
+            guard.pop_back();
+        }
+    }
+    Ok(pdf)
+}
 
 /// Inspects PDF structure, dimensions, metadata, encryption state, and signature fields.
 pub fn inspect_pdf(raw_path: &str, password: Option<&str>) -> Result<PdfInfo, String> {
@@ -187,9 +252,7 @@ pub fn render_page_data_url(
     password: Option<&str>,
 ) -> Result<String, String> {
     let canonical = validate_existing_file(raw_path).map_err(|err| err.to_string())?;
-    let bytes = load_pdf_bytes_for_hayro(&canonical, password)?;
-    let pdf = HayroPdf::new(Arc::new(bytes))
-        .map_err(|err| format!("Unable to render PDF with local engine: {err:?}"))?;
+    let pdf = get_or_load_hayro_pdf(&canonical, password)?;
 
     let pages = pdf.pages();
     let idx = page_number.checked_sub(1).ok_or("Page numbers start at 1.")? as usize;

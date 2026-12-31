@@ -5,11 +5,12 @@ import { SelectedFileCard } from "@/components/common/SelectedFileCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useAppState } from "@/stores/appStore";
+import { useAppState, useJobs } from "@/stores/appStore";
 import { formatDateTime } from "@/utils/format";
 
 export function RecentPage() {
-  const { recentFiles, clearRecentFiles, jobHistory, clearJobHistory, navigate } = useAppState();
+  const { recentFiles, clearRecentFiles, navigate } = useAppState();
+  const { jobHistory, clearJobHistory } = useJobs();
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">

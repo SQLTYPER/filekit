@@ -40,7 +40,7 @@ pub fn strip_metadata(
 
     let mut method = "Lossless container strip (img-parts)".to_string();
     let stripped_bytes: Option<Vec<u8>> = if format_override.is_none() {
-        let b = Bytes::from(raw_bytes.clone());
+        let b = Bytes::from(raw_bytes);
         if let Ok(mut jpeg) = Jpeg::from_bytes(b.clone()) {
             // Strip APP1 (EXIF/XMP), APP2 (ICC), APP12/13 (IPTC/Photoshop), COM (comments).
             jpeg.segments_mut().retain(|seg| {

@@ -1,7 +1,5 @@
 import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
-import { CommandPalette } from "@/components/common/CommandPalette";
 import { GlobalDropOverlay } from "@/components/common/GlobalDropOverlay";
-import { ProcessingQueueDrawer } from "@/components/common/ProcessingQueueDrawer";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { StatusBar } from "@/components/layout/StatusBar";
 import { TitleBar } from "@/components/layout/TitleBar";
@@ -10,6 +8,12 @@ import { useFileSelection } from "@/hooks/useFileSelection";
 import { useAppState } from "@/stores/appStore";
 import { useSettings } from "@/stores/settingsStore";
 
+const CommandPalette = lazy(() =>
+  import("@/components/common/CommandPalette").then((m) => ({ default: m.CommandPalette }))
+);
+const ProcessingQueueDrawer = lazy(() =>
+  import("@/components/common/ProcessingQueueDrawer").then((m) => ({ default: m.ProcessingQueueDrawer }))
+);
 const OnboardingModal = lazy(() =>
   import("@/components/common/OnboardingModal").then((m) => ({ default: m.OnboardingModal }))
 );
@@ -20,7 +24,7 @@ const WalkthroughOverlay = lazy(() =>
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
-  const { navigate, onboardingOpen, closeOnboarding, activeWalkthroughId } = useAppState();
+  const { navigate, commandPaletteOpen, onboardingOpen, closeOnboarding, activeWalkthroughId } = useAppState();
   const { settings, isLoaded } = useSettings();
   const { pickFiles } = useFileSelection();
 
@@ -102,8 +106,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         <StatusBar />
       </div>
 
-      <CommandPalette onOpenQueue={() => setQueueOpen(true)} />
-      <ProcessingQueueDrawer open={queueOpen} onClose={() => setQueueOpen(false)} />
+      {commandPaletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette onOpenQueue={() => setQueueOpen(true)} />
+        </Suspense>
+      )}
+      {queueOpen && (
+        <Suspense fallback={null}>
+          <ProcessingQueueDrawer open={queueOpen} onClose={() => setQueueOpen(false)} />
+        </Suspense>
+      )}
       <GlobalDropOverlay />
       {showOnboarding && (
         <Suspense fallback={null}>

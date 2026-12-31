@@ -3,7 +3,7 @@ import { getRouteMeta } from "@/app/routes";
 import { PrivacyBadge } from "@/components/common/PrivacyBadge";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/useTheme";
-import { useAppState } from "@/stores/appStore";
+import { useAppState, useJobs } from "@/stores/appStore";
 
 export function TitleBar({
   mobileMenuOpen,
@@ -14,7 +14,8 @@ export function TitleBar({
   onToggleMobileMenu: () => void;
   onOpenQueue: () => void;
 }) {
-  const { activeRoute, navigate, selectedFiles, activeJobs, setCommandPaletteOpen } = useAppState();
+  const { activeRoute, navigate, selectedFiles, setCommandPaletteOpen } = useAppState();
+  const { activeJobs } = useJobs();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const meta = getRouteMeta(activeRoute);
 

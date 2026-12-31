@@ -232,12 +232,15 @@ impl ProcessingRegistry {
             now.saturating_sub(record.started_at_unix_ms.unwrap_or(record.created_at_unix_ms)),
         );
 
-        if let Ok(mut history) = self.history.lock() {
+        let snapshot = if let Ok(mut history) = self.history.lock() {
             history.insert(0, record.clone());
             history.truncate(MAX_HISTORY_ENTRIES);
-            if let Some(ref path) = self.history_path {
-                let _ = save_history_to_disk(path, &history);
-            }
+            self.history_path.as_ref().map(|p| (p.clone(), history.clone()))
+        } else {
+            None
+        };
+        if let Some((path, records)) = snapshot {
+            let _ = save_history_to_disk(&path, &records);
         }
 
         Some(record)
@@ -444,8 +447,16 @@ fn save_history_to_disk(path: &PathBuf, history: &[JobRecord]) -> Result<(), Str
     let json = serde_json::to_string_pretty(history)
         .map_err(|err| format!("Failed to serialize processing history: {err}"))?;
     let temp_path = path.with_extension("json.tmp");
-    fs::write(&temp_path, json)
-        .map_err(|err| format!("Failed to write processing history: {err}"))?;
+    {
+        use std::io::Write;
+        let file = fs::File::create(&temp_path)
+            .map_err(|err| format!("Failed to create processing history temp file: {err}"))?;
+        let mut writer = std::io::BufWriter::new(file);
+        writer
+            .write_all(json.as_bytes())
+            .and_then(|_| writer.flush())
+            .map_err(|err| format!("Failed to write processing history: {err}"))?;
+    }
     fs::rename(&temp_path, path)
         .map_err(|err| format!("Failed to finalize processing history: {err}"))?;
     Ok(())

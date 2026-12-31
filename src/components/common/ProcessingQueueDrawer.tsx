@@ -12,7 +12,7 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { revealInExplorer } from "@/services/fileService";
-import { useAppState } from "@/stores/appStore";
+import { useJobs } from "@/stores/appStore";
 import { useNotifications } from "@/stores/notificationStore";
 import type { JobRecord } from "@/types/processing";
 import { formatDateTime } from "@/utils/format";
@@ -26,7 +26,7 @@ export function ProcessingQueueDrawer({
   open: boolean;
   onClose: () => void;
 }) {
-  const { activeJobs, jobHistory, cancelJob, clearJobHistory } = useAppState();
+  const { activeJobs, jobHistory, cancelJob, clearJobHistory } = useJobs();
   const { notify } = useNotifications();
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 

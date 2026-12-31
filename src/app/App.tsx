@@ -4,7 +4,7 @@ import { ErrorBoundary } from "@/app/ErrorBoundary";
 import { StartupReveal } from "@/components/common/StartupReveal";
 import { AppShell } from "@/components/layout/AppShell";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
-import { AppStateProvider, useAppState } from "@/stores/appStore";
+import { AppStateProvider, useAppState, useJobs } from "@/stores/appStore";
 import { NotificationProvider, useNotifications } from "@/stores/notificationStore";
 import { SettingsProvider } from "@/stores/settingsStore";
 import type { RouteId } from "@/types/navigation";
@@ -122,7 +122,7 @@ function WorkspaceRouter() {
 }
 
 function JobNotificationBridge() {
-  const { jobHistory } = useAppState();
+  const { jobHistory } = useJobs();
   const { notify } = useNotifications();
   const seenRef = useRef<Set<string> | null>(null);
 

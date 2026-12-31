@@ -27,7 +27,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { searchActions } from "@/data/actionCatalog";
 import { PRIMARY_MODULES, UTILITY_MODULES } from "@/data/moduleIdentity";
 import { useFileSelection } from "@/hooks/useFileSelection";
-import { useAppState } from "@/stores/appStore";
+import { useAppState, useJobs } from "@/stores/appStore";
 import { useSettings } from "@/stores/settingsStore";
 import { formatRelativeTime } from "@/utils/format";
 import { SPRING_QUICK } from "@/utils/motion";
@@ -41,11 +41,9 @@ export function DashboardPage() {
     clearSelectedFiles,
     recentTools,
     favourites,
-    activeJobs,
-    jobHistory,
-    cancelJob,
     activity,
   } = useAppState();
+  const { activeJobs, jobHistory, cancelJob } = useJobs();
 
   const {
     isPicking,

@@ -30,28 +30,79 @@ export function PageThumbnailsPanel({
   const [thumbs, setThumbs] = useState<Record<number, string>>({});
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
-  // Lazy-render unique source page thumbnails (up to 40 pages to keep memory lean).
+  const uniquePagesKey = Array.from(new Set(items.map((item) => item.sourcePage)))
+    .sort((a, b) => a - b)
+    .slice(0, 40)
+    .join(",");
+
+  // Concurrency-limited thumbnail queue (max 3 in-flight) keyed only on the stable
+  // unique source page set so reordering/deleting pages never re-renders all thumbnails.
   useEffect(() => {
     let active = true;
-    const uniquePages = Array.from(new Set(items.map((item) => item.sourcePage))).slice(0, 40);
+    const uniquePages = uniquePagesKey
+      ? uniquePagesKey.split(",").map((s) => Number(s)).filter((n) => n > 0)
+      : [];
 
     setThumbs({});
-    for (const pageNum of uniquePages) {
-      pdfRenderPage(pdfPath, pageNum, 180, password)
-        .then((url) => {
-          if (active) {
-            setThumbs((prev) => ({ ...prev, [pageNum]: url }));
-          }
-        })
-        .catch(() => {
+    if (uniquePages.length === 0) return;
+
+    const MAX_CONCURRENT = 3;
+    let cursor = 0;
+    const pendingBatch: Record<number, string> = {};
+    let flushTimer: number | null = null;
+
+    const flush = () => {
+      flushTimer = null;
+      if (!active) return;
+      const entries = Object.entries(pendingBatch);
+      if (entries.length === 0) return;
+      const snapshot: Record<number, string> = {};
+      for (const [k, v] of entries) {
+        snapshot[Number(k)] = v;
+        delete pendingBatch[Number(k)];
+      }
+      setThumbs((prev) => ({ ...prev, ...snapshot }));
+    };
+
+    const scheduleFlush = () => {
+      if (flushTimer === null) {
+        flushTimer = window.setTimeout(flush, 60);
+      }
+    };
+
+    const runWorker = async () => {
+      while (active) {
+        const idx = cursor++;
+        if (idx >= uniquePages.length) break;
+        const pageNum = uniquePages[idx];
+        try {
+          const url = await pdfRenderPage(pdfPath, pageNum, 180, password);
+          if (!active) break;
+          pendingBatch[pageNum] = url;
+          scheduleFlush();
+        } catch {
           // Leave clean placeholder frame if a specific page fails to rasterize.
-        });
-    }
+        }
+      }
+    };
+
+    void Promise.all(
+      Array.from({ length: Math.min(MAX_CONCURRENT, uniquePages.length) }, () => runWorker())
+    ).then(() => {
+      if (flushTimer !== null) {
+        window.clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+      flush();
+    });
 
     return () => {
       active = false;
+      if (flushTimer !== null) {
+        window.clearTimeout(flushTimer);
+      }
     };
-  }, [pdfPath, password, items.length > 0 ? items[0]?.sourcePage : 0]);
+  }, [pdfPath, password, uniquePagesKey]);
 
   const toggleSelect = (id: string) => {
     onChange(

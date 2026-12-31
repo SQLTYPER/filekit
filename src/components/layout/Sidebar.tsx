@@ -16,7 +16,7 @@ import { NavGroup } from "@/components/navigation/NavGroup";
 import { NavItem, type NavIconType } from "@/components/navigation/NavItem";
 import { Separator } from "@/components/ui/separator";
 import { getModuleIdentity } from "@/data/moduleIdentity";
-import { useAppState } from "@/stores/appStore";
+import { useAppState, useJobs } from "@/stores/appStore";
 import type { RouteId, ToolkitId } from "@/types/navigation";
 import { cn } from "@/utils/cn";
 
@@ -49,7 +49,8 @@ export const ROUTE_ICONS: Record<RouteId, NavIconType> = {
 };
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const { activeRoute, navigate, favourites, recentFiles, jobHistory } = useAppState();
+  const { activeRoute, navigate, favourites, recentFiles } = useAppState();
+  const { jobHistory } = useJobs();
   const [collapsed, setCollapsed] = useState<boolean>(loadCollapsed);
 
   const toggleCollapse = () => {

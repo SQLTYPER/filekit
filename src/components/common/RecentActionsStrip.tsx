@@ -4,7 +4,7 @@ import { getRouteMeta } from "@/app/routes";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useAppState } from "@/stores/appStore";
+import { useAppState, useJobs } from "@/stores/appStore";
 import type { ToolkitId } from "@/types/navigation";
 
 interface RecentActionItem {
@@ -20,7 +20,8 @@ interface RecentActionItem {
  * Stores no file contents and exposes no absolute source paths.
  */
 export function RecentActionsStrip() {
-  const { jobHistory, navigate, clearJobHistory } = useAppState();
+  const { navigate } = useAppState();
+  const { jobHistory, clearJobHistory } = useJobs();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const seen = new Map<string, RecentActionItem>();

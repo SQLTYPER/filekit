@@ -1,11 +1,32 @@
 use super::{compute_file_hash, HashAlgorithm};
 use crate::security::path_validation::{strip_verbatim_prefix, validate_output_directory};
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 use std::collections::HashMap;
-use std::fs;
+use std::fs::{self, File};
+use std::io::{Read, Seek, SeekFrom};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::UNIX_EPOCH;
 use walkdir::WalkDir;
+
+const PREHASH_CHUNK: u64 = 64 * 1024;
+
+/// Computes a fast head+tail SHA-256 pre-hash for files larger than 128 KiB
+/// so same-size non-duplicates are eliminated without reading gigabytes.
+fn compute_partial_fingerprint(path: &Path, size: u64) -> Option<[u8; 32]> {
+    let mut file = File::open(path).ok()?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    let n1 = file.read(&mut buf).ok()?;
+    hasher.update(&buf[..n1]);
+    if size > PREHASH_CHUNK * 2 {
+        file.seek(SeekFrom::End(-(PREHASH_CHUNK as i64))).ok()?;
+        let n2 = file.read(&mut buf).ok()?;
+        hasher.update(&buf[..n2]);
+    }
+    Some(hasher.finalize().into())
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -79,8 +100,28 @@ pub fn find_duplicates(
         if paths.len() < 2 {
             continue;
         }
+        // Fast head/tail pre-hash narrows large same-size candidates before full SHA-256.
+        let candidates: Vec<std::path::PathBuf> = if size > PREHASH_CHUNK * 2 {
+            let mut by_partial: HashMap<[u8; 32], Vec<std::path::PathBuf>> = HashMap::new();
+            for p in paths {
+                if cancel.load(Ordering::SeqCst) {
+                    return Err("Duplicate scan cancelled.".to_string());
+                }
+                if let Some(fp) = compute_partial_fingerprint(&p, size) {
+                    by_partial.entry(fp).or_default().push(p);
+                }
+            }
+            by_partial
+                .into_values()
+                .filter(|bucket| bucket.len() >= 2)
+                .flatten()
+                .collect()
+        } else {
+            paths
+        };
+
         let mut by_hash: HashMap<String, Vec<DuplicateFileItem>> = HashMap::new();
-        for path in paths {
+        for path in candidates {
             if cancel.load(Ordering::SeqCst) {
                 return Err("Duplicate scan cancelled.".to_string());
             }

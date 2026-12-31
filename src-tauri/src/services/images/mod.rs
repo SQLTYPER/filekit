@@ -247,10 +247,10 @@ pub fn write_bytes_atomic(bytes: &[u8], target: &Path) -> Result<u64, String> {
 pub fn encode_preview_data_url(img: &DynamicImage, max_dim: u32) -> Result<String, String> {
     let (w, h) = img.dimensions();
     let max_edge = max_dim.clamp(64, 1280);
-    let preview = if w > max_edge || h > max_edge {
-        img.resize(max_edge, max_edge, image::imageops::FilterType::Triangle)
+    let preview: std::borrow::Cow<'_, DynamicImage> = if w > max_edge || h > max_edge {
+        std::borrow::Cow::Owned(img.resize(max_edge, max_edge, image::imageops::FilterType::Triangle))
     } else {
-        img.clone()
+        std::borrow::Cow::Borrowed(img)
     };
 
     if preview.color().has_alpha() {
