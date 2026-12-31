@@ -209,7 +209,7 @@ export function WordDocxTab({
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-muted)] text-[var(--accent)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent)]">
               <FileText className="h-5 w-5" />
             </div>
             <div>
@@ -244,7 +244,7 @@ export function WordDocxTab({
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
               {(info.metadata.title || info.metadata.author || info.metadata.created) && (
-                <div className="grid gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2.5 sm:grid-cols-3">
+                <div className="grid gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5 sm:grid-cols-3">
                   <div>
                     <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Title</p>
                     <p className="text-[var(--text-primary)]">{info.metadata.title ?? "—"}</p>
@@ -259,7 +259,7 @@ export function WordDocxTab({
                   </div>
                 </div>
               )}
-              <div className="max-h-64 space-y-1.5 overflow-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3 text-[var(--text-secondary)]">
+              <div className="max-h-64 space-y-1.5 overflow-auto rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 text-[var(--text-secondary)]">
                 {info.paragraphs.slice(0, 80).map((p, i) => (
                   <p key={i} className={info.headings.includes(p) ? "font-semibold text-[var(--text-primary)]" : ""}>
                     {p}
@@ -294,7 +294,7 @@ export function WordDocxTab({
                   <p className="font-medium text-[var(--text-primary)]">
                     Hyperlinks ({info.hyperlinks.length})
                   </p>
-                  <ul className="max-h-24 space-y-0.5 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2 font-mono text-[11px] text-[var(--text-muted)]">
+                  <ul className="max-h-24 space-y-0.5 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2 font-mono text-[11px] text-[var(--text-muted)]">
                     {info.hyperlinks.map((link, i) => (
                       <li key={`${link}-${i}`} className="truncate">
                         {link}
@@ -318,13 +318,13 @@ export function WordDocxTab({
                 value={findText}
                 onChange={(e) => setFindText(e.target.value)}
                 placeholder="Find text in paragraphs..."
-                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5"
+                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5"
               />
               <input
                 value={replaceText}
                 onChange={(e) => setReplaceText(e.target.value)}
                 placeholder="Replace with..."
-                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5"
+                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5"
               />
               <label className="flex items-center gap-2 text-[var(--text-secondary)]">
                 <input
@@ -338,7 +338,7 @@ export function WordDocxTab({
                 value={outName}
                 onChange={(e) => setOutName(e.target.value)}
                 placeholder="Output filename"
-                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5"
+                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5"
               />
               <div className="flex flex-col gap-2 pt-1">
                 <Button size="sm" onClick={handleReplace} disabled={busy || (!findText && !removeComments)}>
@@ -371,19 +371,19 @@ export function WordDocxTab({
                   value={metaTitle}
                   onChange={(e) => setMetaTitle(e.target.value)}
                   placeholder="Title"
-                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1"
                 />
                 <input
                   value={metaAuthor}
                   onChange={(e) => setMetaAuthor(e.target.value)}
                   placeholder="Author"
-                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1"
                 />
                 <input
                   value={metaSubject}
                   onChange={(e) => setMetaSubject(e.target.value)}
                   placeholder="Subject"
-                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1"
                 />
                 <Button size="sm" variant="secondary" onClick={handleUpdateMetadata} disabled={busy}>
                   Save Metadata Copy
@@ -587,7 +587,7 @@ export function SpreadsheetTab({
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-muted)] text-[var(--accent)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent)]">
               <FileSpreadsheet className="h-5 w-5" />
             </div>
             <div>
@@ -647,7 +647,7 @@ export function SpreadsheetTab({
                     key={ri}
                     className={
                       ri === 0
-                        ? "border-b border-[var(--border-strong)] bg-[var(--surface-sunken)] font-semibold text-[var(--text-primary)]"
+                        ? "border-b border-[var(--border-strong)] bg-[var(--bg-inset)] font-semibold text-[var(--text-primary)]"
                         : "border-b border-[var(--border-subtle)] text-[var(--text-secondary)]"
                     }
                   >
@@ -664,7 +664,7 @@ export function SpreadsheetTab({
               Showing up to 50 preview rows. Note: CSV/TSV exports contain evaluated values only (formulas &amp; Excel styling are not exported to plain text).
             </p>
             {currentSheet.formulaPreview.length > 0 && (
-              <div className="mt-3 rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2.5 text-[11px]">
+              <div className="mt-3 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5 text-[11px]">
                 <p className="mb-1 font-medium text-[var(--text-primary)]">
                   Formula Cells (first {currentSheet.formulaPreview.length} of {currentSheet.formulaCount})
                 </p>
@@ -736,7 +736,7 @@ export function SpreadsheetTab({
                   <select
                     value={cleanOpts.delimiter}
                     onChange={(e) => setCleanOpts((o) => ({ ...o, delimiter: e.target.value }))}
-                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1"
                   >
                     <option value=",">Comma (,)</option>
                     <option value=";">Semicolon (;)</option>
@@ -749,7 +749,7 @@ export function SpreadsheetTab({
                   <select
                     value={cleanOpts.outputDelimiter}
                     onChange={(e) => setCleanOpts((o) => ({ ...o, outputDelimiter: e.target.value }))}
-                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                    className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1"
                   >
                     <option value=",">Comma (,)</option>
                     <option value=";">Semicolon (;)</option>
@@ -763,13 +763,13 @@ export function SpreadsheetTab({
                   value={cleanOpts.findText}
                   onChange={(e) => setCleanOpts((o) => ({ ...o, findText: e.target.value }))}
                   placeholder="Find cell text..."
-                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5"
                 />
                 <input
                   value={cleanOpts.replaceText}
                   onChange={(e) => setCleanOpts((o) => ({ ...o, replaceText: e.target.value }))}
                   placeholder="Replace with..."
-                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5"
                 />
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -784,7 +784,7 @@ export function SpreadsheetTab({
                     }))
                   }
                   placeholder="Sort col # (0+)"
-                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1"
                 />
                 <input
                   type="number"
@@ -797,13 +797,13 @@ export function SpreadsheetTab({
                     }))
                   }
                   placeholder="Filter col #"
-                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1"
                 />
                 <input
                   value={cleanOpts.filterContains}
                   onChange={(e) => setCleanOpts((o) => ({ ...o, filterContains: e.target.value }))}
                   placeholder="Filter contains..."
-                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -815,7 +815,7 @@ export function SpreadsheetTab({
                 </Button>
               </div>
               {cleanReport && (
-                <div className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2.5 text-[11px] text-[var(--text-secondary)]">
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5 text-[11px] text-[var(--text-secondary)]">
                   Rows: {cleanReport.rowsBefore} → {cleanReport.rowsAfter} · Duplicates removed:{" "}
                   {cleanReport.duplicatesRemoved} · Inconsistent rows: {cleanReport.inconsistentRows} ·
                   Empty columns: {cleanReport.emptyColumns.length}
@@ -836,7 +836,7 @@ export function SpreadsheetTab({
                   min={1}
                   value={splitRows}
                   onChange={(e) => setSplitRows(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-36 rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5"
+                  className="w-36 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5"
                 />
               </label>
               <Button size="sm" onClick={handleSplitCsv} disabled={busy}>
@@ -948,7 +948,7 @@ export function PresentationTab({
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-muted)] text-[var(--accent)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent-soft)] text-[var(--accent)]">
               <Presentation className="h-5 w-5" />
             </div>
             <div>
@@ -1002,7 +1002,7 @@ export function PresentationTab({
                 <CardContent className="space-y-2 text-xs text-[var(--text-secondary)]">
                   <p className="whitespace-pre-wrap">{slide.texts.join("\n") || "(No text on slide)"}</p>
                   {slide.notes && (
-                    <p className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2 text-[11px] text-[var(--text-muted)]">
+                    <p className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2 text-[11px] text-[var(--text-muted)]">
                       <span className="font-medium text-[var(--text-secondary)]">Notes: </span>
                       {slide.notes}
                     </p>

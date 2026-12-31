@@ -131,7 +131,7 @@ export function HelpCenterPage() {
           }}
           placeholder='Ask a question, e.g. "How do I compress a PDF?" or "Where are my files saved?"'
           aria-label="Search Help Centre"
-          className="h-11 w-full rounded-xl border border-border-default bg-surface/95 pr-4 pl-10 text-sm text-text-primary shadow-sm placeholder:text-text-muted focus:border-accent focus:outline-none"
+          className="h-11 w-full rounded-xl border border-border-default bg-surface/95 pr-4 pl-10 text-sm text-text-primary shadow-sm placeholder:text-text-muted focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
         />
       </div>
 

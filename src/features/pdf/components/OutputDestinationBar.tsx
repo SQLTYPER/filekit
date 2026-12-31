@@ -41,7 +41,7 @@ export function OutputDestinationBar({
             value={outputDir}
             onChange={(event) => onOutputDirChange(event.target.value)}
             placeholder="Choose a destination folder…"
-            className="h-9 min-w-0 flex-1 rounded-lg border border-border-default bg-surface px-3 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-border-default bg-surface px-3 font-mono text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
           />
           <Button variant="secondary" size="sm" onClick={() => void handlePickDir()}>
             <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -58,7 +58,7 @@ export function OutputDestinationBar({
           type="text"
           value={outputName}
           onChange={(event) => onOutputNameChange(event.target.value)}
-          className="h-9 w-full rounded-lg border border-border-default bg-surface px-3 font-mono text-xs text-text-primary focus:border-accent focus:outline-none"
+          className="h-9 w-full rounded-lg border border-border-default bg-surface px-3 font-mono text-xs text-text-primary focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
         />
       </div>
 
@@ -69,7 +69,7 @@ export function OutputDestinationBar({
         <select
           value={overwritePolicy}
           onChange={(event) => onOverwritePolicyChange(event.target.value as OverwritePolicy)}
-          className="h-9 w-full rounded-lg border border-border-default bg-surface px-2.5 text-xs text-text-primary focus:border-accent focus:outline-none"
+          className="h-9 w-full rounded-lg border border-border-default bg-surface px-2.5 text-xs text-text-primary focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
         >
           <option value="rename">Auto-rename (safe)</option>
           <option value="fail">Stop &amp; warn</option>

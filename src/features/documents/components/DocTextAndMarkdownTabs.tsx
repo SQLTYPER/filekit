@@ -177,11 +177,11 @@ export function TextToolsTab({
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] focus-within:border-[var(--accent)]">
+          <div className="flex overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] focus-within:border-[var(--accent)]">
             {showLineNumbers && (
               <pre
                 aria-hidden="true"
-                className="select-none border-r border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-3 text-right font-mono text-xs leading-[1.5] text-[var(--text-muted)]"
+                className="select-none border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-3 text-right font-mono text-xs leading-[1.5] text-[var(--text-muted)]"
               >
                 {Array.from({ length: Math.max(1, text.split("\n").length) }, (_, i) => i + 1).join("\n")}
               </pre>
@@ -216,13 +216,13 @@ export function TextToolsTab({
               value={opts.findText}
               onChange={(e) => setOpts((o) => ({ ...o, findText: e.target.value }))}
               placeholder="Find text..."
-              className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-3 py-1.5 text-xs text-[var(--text-primary)]"
+              className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-1.5 text-xs text-[var(--text-primary)]"
             />
             <input
               value={opts.replaceText}
               onChange={(e) => setOpts((o) => ({ ...o, replaceText: e.target.value }))}
               placeholder="Replace with..."
-              className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-3 py-1.5 text-xs text-[var(--text-primary)]"
+              className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-1.5 text-xs text-[var(--text-primary)]"
             />
           </div>
 
@@ -267,7 +267,7 @@ export function TextToolsTab({
                   caseMode: e.target.value as TextTransformOptions["caseMode"],
                 }))
               }
-              className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1 text-xs"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1 text-xs"
             >
               <option value="none">Keep case</option>
               <option value="lower">lowercase</option>
@@ -282,7 +282,7 @@ export function TextToolsTab({
                   lineEnding: e.target.value as TextTransformOptions["lineEnding"],
                 }))
               }
-              className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1 text-xs"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1 text-xs"
             >
               <option value="lf">LF (\n)</option>
               <option value="crlf">CRLF (\r\n)</option>
@@ -345,7 +345,7 @@ export function TextToolsTab({
                 readOnly
                 value={codecOutput}
                 rows={4}
-                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2 font-mono text-xs text-[var(--text-primary)]"
+                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2 font-mono text-xs text-[var(--text-primary)]"
               />
             )}
           </CardContent>
@@ -369,7 +369,7 @@ export function TextToolsTab({
                 <select
                   value={fromEnc}
                   onChange={(e) => setFromEnc(e.target.value)}
-                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1"
                 >
                   <option value="windows-1252">Windows-1252</option>
                   <option value="utf-8">UTF-8</option>
@@ -382,7 +382,7 @@ export function TextToolsTab({
                 <select
                   value={toEnc}
                   onChange={(e) => setToEnc(e.target.value)}
-                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1"
                 >
                   <option value="utf-8">UTF-8</option>
                   <option value="windows-1252">Windows-1252</option>
@@ -395,7 +395,7 @@ export function TextToolsTab({
               value={encOutName}
               onChange={(e) => setEncOutName(e.target.value)}
               placeholder="Output filename"
-              className="w-full rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5"
+              className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5"
             />
             <Button size="sm" onClick={handleConvertEncoding} disabled={!encPath || busy || !native}>
               {busy ? "Converting..." : "Convert Encoding"}
@@ -493,7 +493,7 @@ export function MarkdownToolsTab({
                 value={exportTitle}
                 onChange={(e) => setExportTitle(e.target.value)}
                 placeholder="Export title"
-                className="w-32 rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1 text-xs"
+                className="w-32 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1 text-xs"
               />
               <Button size="sm" variant="secondary" onClick={() => handleExport("html")} disabled={!native || busy}>
                 HTML
@@ -508,7 +508,7 @@ export function MarkdownToolsTab({
               value={markdown}
               onChange={(e) => setMarkdown(e.target.value)}
               rows={13}
-              className="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 font-mono text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
             />
           </CardContent>
         </Card>
@@ -550,14 +550,14 @@ export function MarkdownToolsTab({
               )}
             </div>
             {analysis && analysis.validationWarnings.length > 0 && (
-              <ul className="space-y-1 rounded border border-[var(--warning)]/40 bg-[var(--warning-muted)] p-2 text-[11px] text-[var(--warning)]">
+              <ul className="space-y-1 rounded border border-[var(--warning)]/40 bg-[var(--warning-soft)] p-2 text-[11px] text-[var(--warning)]">
                 {analysis.validationWarnings.map((w, i) => (
                   <li key={i}>• {w}</li>
                 ))}
               </ul>
             )}
             {analysis?.tocMarkdown && (
-              <pre className="max-h-28 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2 font-mono text-[11px] text-[var(--text-secondary)]">
+              <pre className="max-h-28 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2 font-mono text-[11px] text-[var(--text-secondary)]">
                 {analysis.tocMarkdown}
               </pre>
             )}
@@ -590,7 +590,7 @@ export function MarkdownToolsTab({
               onChange={(e) => setHtmlInput(e.target.value)}
               rows={5}
               placeholder="<h1>Heading</h1><p>Paste HTML snippet here...</p>"
-              className="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2.5 font-mono text-xs text-[var(--text-primary)]"
+              className="w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5 font-mono text-xs text-[var(--text-primary)]"
             />
           </CardContent>
         </Card>
@@ -613,8 +613,8 @@ export function ResultBanner({
     <div
       className={
         errorMsg
-          ? "flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--danger)]/40 bg-[var(--danger-muted)] px-3.5 py-2.5 text-xs text-[var(--danger)]"
-          : "flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--success)]/40 bg-[var(--success-muted)] px-3.5 py-2.5 text-xs text-[var(--success)]"
+          ? "flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3.5 py-2.5 text-xs text-[var(--danger)]"
+          : "flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--success)]/40 bg-[var(--success-soft)] px-3.5 py-2.5 text-xs text-[var(--success)]"
       }
     >
       <span className="min-w-0 truncate">{errorMsg ?? statusMsg}</span>

@@ -369,7 +369,7 @@ export function PdfToolkitPage() {
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="Enter PDF password…"
-                  className="h-8 rounded-lg border border-border-default bg-inset px-2.5 text-xs text-text-primary focus:border-accent focus:outline-none"
+                  className="h-8 rounded-lg border border-border-default bg-inset px-2.5 text-xs text-text-primary focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
                 />
                 <Button size="sm" variant="primary" onClick={() => void handleUnlockLoaded()}>
                   Unlock

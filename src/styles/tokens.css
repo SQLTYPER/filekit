@@ -105,7 +105,7 @@
   --glass-bg-elevated: rgba(24, 29, 40, 0.78);
   --glass-border: rgba(255, 255, 255, 0.12);
   --glass-specular: rgba(255, 255, 255, 0.14);
-  --glass-blur: blur(24px) saturate(165%);
+  --glass-blur: blur(18px) saturate(155%);
   --surface-blur: var(--glass-blur);
   --ambient-blue: rgba(94, 160, 255, 0.14);
   --ambient-violet: rgba(156, 142, 255, 0.1);

@@ -141,7 +141,7 @@ export function JsonToolTab({
             rows={13}
             spellCheck={false}
             placeholder='{"hello": "world"}'
-            className="w-full rounded-lg border border-border-subtle bg-inset p-3 font-mono text-xs text-text-primary focus:border-accent focus:outline-none"
+            className="w-full rounded-lg border border-border-subtle bg-inset p-3 font-mono text-xs text-text-primary focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
           />
           {mode === "format" && (
             <div className="flex flex-wrap items-center gap-3">
@@ -312,7 +312,7 @@ export function Base64Tab({
             rows={10}
             spellCheck={false}
             placeholder="Paste UTF-8 text or Base64 payload..."
-            className="w-full rounded-lg border border-border-subtle bg-inset p-3 font-mono text-xs text-text-primary focus:border-accent focus:outline-none"
+            className="w-full rounded-lg border border-border-subtle bg-inset p-3 font-mono text-xs text-text-primary focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
           />
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={handleEncodeText} disabled={!native}>Encode Text</Button>
@@ -413,7 +413,7 @@ export function UrlToolTab({ native, onSuccess, onError }: DevTabProps) {
             rows={8}
             spellCheck={false}
             placeholder="https://example.org/search?q=file+kit&lang=en-US"
-            className="w-full rounded-lg border border-border-subtle bg-inset p-3 font-mono text-xs text-text-primary focus:border-accent focus:outline-none"
+            className="w-full rounded-lg border border-border-subtle bg-inset p-3 font-mono text-xs text-text-primary focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
           />
           <label className="flex items-center gap-2 text-text-secondary">
             <input type="checkbox" checked={formMode} onChange={(e) => setFormMode(e.target.checked)} />

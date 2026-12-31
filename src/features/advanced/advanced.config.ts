@@ -7,7 +7,7 @@ export const ADVANCED_TOOLKIT_SPEC: ToolkitSpec = {
   overview:
     "Inspect raw hex bytes, compare binary files, verify cryptographic integrity, inspect supported file structures, and split or join oversized files safely.",
   acceptedTypesLabel: "Any local file",
-  targetPhase: "Phase 8 · Planned",
+  targetPhase: "Planned",
   operations: [
     {
       id: "adv-hex",

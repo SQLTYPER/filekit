@@ -247,7 +247,7 @@ export function DashboardPage() {
             onChange={(e) => setTaskQuery(e.target.value)}
             placeholder='Try "compress a PDF", "convert image to WebP", "unzip", or "make a QR code"…'
             aria-label="Search tasks in plain English"
-            className="h-11 w-full rounded-xl border border-border-default bg-surface/95 pr-4 pl-10 text-sm text-text-primary shadow-sm placeholder:text-text-muted focus:border-accent focus:outline-none"
+            className="h-11 w-full rounded-xl border border-border-default bg-surface/95 pr-4 pl-10 text-sm text-text-primary shadow-sm placeholder:text-text-muted focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
           />
         </div>
 

@@ -145,7 +145,7 @@ export function FileManagementPage() {
         </div>
       )}
 
-      <div role="tablist" className="flex flex-wrap gap-1.5 rounded-xl border border-border-subtle bg-sidebar/70 p-1.5">
+      <div role="tablist" aria-label="File Management sections" className="flex flex-wrap gap-1.5 rounded-xl border border-border-subtle bg-sidebar/70 p-1.5">
         {[
           { id: "rename" as const, label: "Batch Rename", icon: Type },
           { id: "organize" as const, label: "Organizer", icon: FolderTree },

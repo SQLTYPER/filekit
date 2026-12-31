@@ -196,7 +196,7 @@ export function ArchiveToolkitPage() {
         </div>
       )}
 
-      <div data-walkthrough="archive-tabs" role="tablist" className="flex flex-wrap gap-1.5 rounded-xl border border-border-subtle bg-sidebar/70 p-1.5">
+      <div data-walkthrough="archive-tabs" role="tablist" aria-label="Archive Toolkit sections" className="flex flex-wrap gap-1.5 rounded-xl border border-border-subtle bg-sidebar/70 p-1.5">
         {[
           { id: "inspect" as const, label: "Inspect & Extract", icon: Archive },
           { id: "create" as const, label: "Create Archive", icon: FolderOpen },

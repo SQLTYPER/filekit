@@ -225,7 +225,7 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
             transition={SPRING_PANEL}
             className="fk-glass-elevated w-full max-w-xl overflow-hidden rounded-2xl border"
           >
-            <div className="flex items-center gap-3 border-b border-border-subtle px-4 py-3">
+            <div className="flex items-center gap-3 border-b border-border-subtle px-4 py-3 focus-within:border-accent/60">
               <Search className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
               <label htmlFor="command-palette-input" className="visually-hidden">
                 Search toolkits and actions

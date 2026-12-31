@@ -259,7 +259,7 @@ export function DocumentToolkitPage() {
             <select
               value={overwritePolicy}
               onChange={(e) => setOverwritePolicy(e.target.value as OverwritePolicy)}
-              className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2 py-1 text-xs"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1 text-xs"
             >
               <option value="rename">Auto-rename (safe)</option>
               <option value="fail">Stop on conflict</option>
@@ -285,8 +285,8 @@ export function DocumentToolkitPage() {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-xs font-medium transition-colors",
               tab === id
-                ? "border-[var(--accent)]/50 bg-[var(--accent-muted)] text-[var(--accent)]"
-                : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)]"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             )}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -313,7 +313,7 @@ export function DocumentToolkitPage() {
                 <select
                   value={targetFormat}
                   onChange={(e) => setTargetFormat(e.target.value)}
-                  className="rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5 text-xs"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5 text-xs"
                 >
                   {TARGET_FORMATS.map((f) => (
                     <option key={f} value={f}>
@@ -325,7 +325,7 @@ export function DocumentToolkitPage() {
                   value={outputSuffix}
                   onChange={(e) => setOutputSuffix(e.target.value)}
                   placeholder="Optional suffix (e.g. -out)"
-                  className="w-40 rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-1.5 text-xs"
+                  className="w-40 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-1.5 text-xs"
                 />
                 <Button size="sm" onClick={handleBatchConvert} disabled={!native || busy || convertPaths.length === 0}>
                   {busy ? "Converting..." : `Convert ${convertPaths.length || ""} File(s)`}
@@ -337,7 +337,7 @@ export function DocumentToolkitPage() {
                   " Office→PDF exports clean text layouts via pure-Rust lopdf (install LibreOffice locally for full visual fidelity)."}
               </p>
               {convertPaths.length > 0 && (
-                <ul className="max-h-36 space-y-1 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                <ul className="max-h-36 space-y-1 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
                   {convertPaths.map((p) => (
                     <li key={p} className="truncate">
                       {p}
@@ -350,7 +350,7 @@ export function DocumentToolkitPage() {
                   {convertResults.map((r) => (
                     <div
                       key={r.inputPath}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-3 py-2"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-mono text-[11px] text-[var(--text-primary)]">
@@ -502,7 +502,7 @@ export function DocumentToolkitPage() {
                   </ul>
                 )}
                 {inspected.textPreview && (
-                  <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded border border-[var(--border-subtle)] bg-[var(--surface-sunken)] p-3 font-mono text-[11px] text-[var(--text-secondary)]">
+                  <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 font-mono text-[11px] text-[var(--text-secondary)]">
                     {inspected.textPreview}
                   </pre>
                 )}
@@ -517,7 +517,7 @@ export function DocumentToolkitPage() {
 
 function MetaCell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-sunken)] px-2.5 py-2">
+    <div className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2.5 py-2">
       <p className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">{label}</p>
       <p className="truncate text-[var(--text-primary)]">{value}</p>
     </div>
