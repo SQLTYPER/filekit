@@ -130,6 +130,144 @@ export function DashboardPage() {
         to jump to any tool.
       </SmartTip>
 
+      {/* Primary 7 Module Cards (above the fold, shared with Sidebar) */}
+      <section aria-labelledby="categories-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="categories-heading" className="text-sm font-semibold text-text-primary">
+              Toolkits
+            </h2>
+            <p className="text-xs text-text-secondary">
+              Choose a workspace to process files privately on your device.
+            </p>
+          </div>
+          <span className="text-xs text-text-muted">7 core modules · 3 utilities</span>
+        </div>
+
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {PRIMARY_MODULES.map((mod) => {
+            const Icon = MODULE_ICONS[mod.id];
+            const pinned = favourites.includes(mod.id);
+            return (
+              <motion.button
+                key={mod.id}
+                type="button"
+                onClick={() => navigate(mod.id)}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={SPRING_QUICK}
+                style={
+                  {
+                    "--card-soft": mod.softVar,
+                    "--card-border": mod.borderVar,
+                  } as React.CSSProperties
+                }
+                className="fk-module-card group flex h-full flex-col justify-between rounded-2xl border border-border-default bg-surface/95 p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <div className="relative z-[1]">
+                  <div className="flex w-full items-start justify-between gap-3">
+                    <div
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-transform duration-150 group-hover:scale-105"
+                      style={{
+                        backgroundColor: mod.softVar,
+                        borderColor: mod.borderVar,
+                        color: mod.accentVar,
+                        boxShadow: `inset 0 1px 0 var(--glass-specular), 0 6px 18px ${mod.softVar}`,
+                      }}
+                    >
+                      <Icon
+                        className="h-5 w-5"
+                        role="img"
+                        aria-label={mod.iconLabel}
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {pinned && (
+                        <Star
+                          className="h-3.5 w-3.5 fill-warning text-warning"
+                          aria-label="Favourited"
+                        />
+                      )}
+                      <ArrowUpRight
+                        className="h-4 w-4 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-text-primary"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-3.5 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="text-[10px] font-semibold uppercase tracking-wider"
+                        style={{ color: mod.accentVar }}
+                      >
+                        {mod.category}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-semibold tracking-tight text-text-primary">
+                      {mod.name}
+                    </h3>
+                    <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary">
+                      {mod.description}
+                    </p>
+                  </div>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Secondary Utilities Strip */}
+        <div className="grid gap-3 sm:grid-cols-3">
+          {UTILITY_MODULES.map((mod) => {
+            const Icon = MODULE_ICONS[mod.id];
+            const pinned = favourites.includes(mod.id);
+            return (
+              <motion.button
+                key={mod.id}
+                type="button"
+                onClick={() => navigate(mod.id)}
+                whileTap={{ scale: 0.985 }}
+                transition={SPRING_QUICK}
+                className="group flex items-start gap-3 rounded-xl border border-border-subtle bg-inset/60 p-3 text-left transition-colors duration-150 hover:border-border-default hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <div
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+                  style={{
+                    backgroundColor: mod.softVar,
+                    borderColor: mod.borderVar,
+                    color: mod.accentVar,
+                  }}
+                >
+                  <Icon className="h-4 w-4" role="img" aria-label={mod.iconLabel} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="truncate text-xs font-semibold text-text-primary">
+                      {mod.name}
+                    </h3>
+                    {mod.planned && (
+                      <Badge variant="neutral" className="text-[9px]">
+                        Planned
+                      </Badge>
+                    )}
+                    {pinned && (
+                      <Star
+                        className="h-3 w-3 shrink-0 fill-warning text-warning"
+                        aria-label="Favourited"
+                      />
+                    )}
+                  </div>
+                  <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-text-secondary">
+                    {mod.description}
+                  </p>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Task-oriented universal action search */}
       <section data-walkthrough="task-search" aria-labelledby="task-search-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -327,144 +465,6 @@ export function DashboardPage() {
             ))}
           </div>
         )}
-      </section>
-
-      {/* Primary 7 Module Cards (single source of truth shared with Sidebar) */}
-      <section aria-labelledby="categories-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="categories-heading" className="text-sm font-semibold text-text-primary">
-              Toolkits
-            </h2>
-            <p className="text-xs text-text-secondary">
-              Choose a workspace to process files privately on your device.
-            </p>
-          </div>
-          <span className="text-xs text-text-muted">7 core modules · 3 utilities</span>
-        </div>
-
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {PRIMARY_MODULES.map((mod) => {
-            const Icon = MODULE_ICONS[mod.id];
-            const pinned = favourites.includes(mod.id);
-            return (
-              <motion.button
-                key={mod.id}
-                type="button"
-                onClick={() => navigate(mod.id)}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.985 }}
-                transition={SPRING_QUICK}
-                style={
-                  {
-                    "--card-soft": mod.softVar,
-                    "--card-border": mod.borderVar,
-                  } as React.CSSProperties
-                }
-                className="fk-module-card group flex h-full flex-col justify-between rounded-2xl border border-border-default bg-surface/95 p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <div className="relative z-[1]">
-                  <div className="flex w-full items-start justify-between gap-3">
-                    <div
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-transform duration-150 group-hover:scale-105"
-                      style={{
-                        backgroundColor: mod.softVar,
-                        borderColor: mod.borderVar,
-                        color: mod.accentVar,
-                        boxShadow: `inset 0 1px 0 var(--glass-specular), 0 6px 18px ${mod.softVar}`,
-                      }}
-                    >
-                      <Icon
-                        className="h-5 w-5"
-                        role="img"
-                        aria-label={mod.iconLabel}
-                      />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {pinned && (
-                        <Star
-                          className="h-3.5 w-3.5 fill-warning text-warning"
-                          aria-label="Favourited"
-                        />
-                      )}
-                      <ArrowUpRight
-                        className="h-4 w-4 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-text-primary"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-3.5 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="text-[10px] font-semibold uppercase tracking-wider"
-                        style={{ color: mod.accentVar }}
-                      >
-                        {mod.category}
-                      </span>
-                    </div>
-                    <h3 className="text-sm font-semibold tracking-tight text-text-primary">
-                      {mod.name}
-                    </h3>
-                    <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary">
-                      {mod.description}
-                    </p>
-                  </div>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-
-        {/* Secondary Utilities Strip */}
-        <div className="grid gap-3 sm:grid-cols-3">
-          {UTILITY_MODULES.map((mod) => {
-            const Icon = MODULE_ICONS[mod.id];
-            const pinned = favourites.includes(mod.id);
-            return (
-              <motion.button
-                key={mod.id}
-                type="button"
-                onClick={() => navigate(mod.id)}
-                whileTap={{ scale: 0.985 }}
-                transition={SPRING_QUICK}
-                className="group flex items-start gap-3 rounded-xl border border-border-subtle bg-inset/60 p-3 text-left transition-colors duration-150 hover:border-border-default hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <div
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
-                  style={{
-                    backgroundColor: mod.softVar,
-                    borderColor: mod.borderVar,
-                    color: mod.accentVar,
-                  }}
-                >
-                  <Icon className="h-4 w-4" role="img" aria-label={mod.iconLabel} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="truncate text-xs font-semibold text-text-primary">
-                      {mod.name}
-                    </h3>
-                    {mod.planned && (
-                      <Badge variant="neutral" className="text-[9px]">
-                        Planned
-                      </Badge>
-                    )}
-                    {pinned && (
-                      <Star
-                        className="h-3 w-3 shrink-0 fill-warning text-warning"
-                        aria-label="Favourited"
-                      />
-                    )}
-                  </div>
-                  <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-text-secondary">
-                    {mod.description}
-                  </p>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
       </section>
 
       {/* Bottom split: Recently used tools & Recent activity */}
