@@ -1,4 +1,22 @@
+import { getModuleIdentity } from "@/data/moduleIdentity";
 import type { RouteId, RouteMeta, ToolkitId } from "@/types/navigation";
+
+function toolkitRouteMeta(
+  id: ToolkitId,
+  section: "toolkits" | "utilities",
+  keywords: string[]
+): RouteMeta {
+  const identity = getModuleIdentity(id);
+  return {
+    id,
+    label: identity?.name ?? id,
+    shortLabel: identity?.shortName ?? id,
+    description: identity?.description ?? "",
+    section,
+    isToolkit: true,
+    keywords,
+  };
+}
 
 export const ROUTES: readonly RouteMeta[] = [
   {
@@ -28,96 +46,16 @@ export const ROUTES: readonly RouteMeta[] = [
     isToolkit: false,
     keywords: ["pinned", "bookmarks", "starred"],
   },
-  {
-    id: "pdf",
-    label: "PDF Toolkit",
-    shortLabel: "PDF",
-    description: "Merge, split, compress, rotate, convert, protect, and organize PDFs locally.",
-    section: "toolkits",
-    isToolkit: true,
-    keywords: ["pdf", "merge", "split", "compress", "watermark", "sign", "pages"],
-  },
-  {
-    id: "images",
-    label: "Image Toolkit",
-    shortLabel: "Images",
-    description: "Convert, resize, crop, compress, watermark, and strip EXIF metadata.",
-    section: "toolkits",
-    isToolkit: true,
-    keywords: ["png", "jpg", "webp", "avif", "tiff", "resize", "crop", "exif"],
-  },
-  {
-    id: "archives",
-    label: "Archive Toolkit",
-    shortLabel: "Archives",
-    description: "Create, inspect, test, and extract ZIP, 7Z, TAR, GZ, BZ2, and XZ archives.",
-    section: "toolkits",
-    isToolkit: true,
-    keywords: ["zip", "7z", "tar", "gz", "compress", "extract", "password"],
-  },
-  {
-    id: "documents",
-    label: "Document Toolkit",
-    shortLabel: "Documents",
-    description: "Convert documents, extract text, compare drafts, and work with Markdown.",
-    section: "toolkits",
-    isToolkit: true,
-    keywords: ["docx", "txt", "rtf", "html", "markdown", "odt", "word count", "diff"],
-  },
-  {
-    id: "developer",
-    label: "Developer Toolkit",
-    shortLabel: "Developer",
-    description: "JSON/XML/CSV formatting, Base64/URL/Hex, hashes, UUID, Regex, JWT, and more.",
-    section: "toolkits",
-    isToolkit: true,
-    keywords: ["json", "xml", "csv", "base64", "hash", "sha256", "uuid", "regex", "jwt"],
-  },
-  {
-    id: "media",
-    label: "Audio & Video",
-    shortLabel: "Media",
-    description: "Local audio/video conversion, trimming, compression, and inspection via FFmpeg.",
-    section: "toolkits",
-    isToolkit: true,
-    keywords: ["mp4", "mkv", "mov", "webm", "mp3", "wav", "flac", "ffmpeg", "audio", "video"],
-  },
-  {
-    id: "file-management",
-    label: "File Management",
-    shortLabel: "Files",
-    description: "Bulk rename, organize, duplicate detection, folder analysis, and safe cleanup.",
-    section: "utilities",
-    isToolkit: true,
-    keywords: ["rename", "batch", "duplicate", "folder", "size", "split", "join"],
-  },
-  {
-    id: "inspector",
-    label: "File Inspector",
-    shortLabel: "Inspector",
-    description: "Inspect signatures, MIME types, hashes, metadata, and extension mismatches.",
-    section: "utilities",
-    isToolkit: true,
-    keywords: ["inspect", "mime", "signature", "magic", "exif", "checksum", "privacy"],
-  },
-  {
-    id: "ocr",
-    label: "OCR & Extraction",
-    shortLabel: "OCR",
-    description: "Local image and scanned PDF text recognition, tables, and structured export.",
-    section: "utilities",
-    isToolkit: true,
-    keywords: ["ocr", "tesseract", "scan", "text", "table", "extract"],
-  },
-  {
-    id: "advanced",
-    label: "Advanced Toolkit",
-    shortLabel: "Advanced",
-    description: "Hex viewer, binary diff, structure inspection, integrity checks, and splitting.",
-    section: "utilities",
-    isToolkit: true,
-    keywords: ["hex", "binary", "integrity", "checksum", "structure", "split"],
-  },
+  toolkitRouteMeta("pdf", "toolkits", ["pdf", "merge", "split", "compress", "watermark", "sign", "pages"]),
+  toolkitRouteMeta("images", "toolkits", ["png", "jpg", "webp", "avif", "tiff", "resize", "crop", "exif"]),
+  toolkitRouteMeta("archives", "toolkits", ["zip", "7z", "tar", "gz", "compress", "extract", "password"]),
+  toolkitRouteMeta("documents", "toolkits", ["docx", "txt", "rtf", "html", "markdown", "odt", "word count", "diff"]),
+  toolkitRouteMeta("developer", "toolkits", ["json", "xml", "csv", "base64", "hash", "sha256", "uuid", "regex", "jwt"]),
+  toolkitRouteMeta("media", "toolkits", ["mp4", "mkv", "mov", "webm", "mp3", "wav", "flac", "ffmpeg", "audio", "video"]),
+  toolkitRouteMeta("file-management", "utilities", ["rename", "batch", "duplicate", "folder", "size", "split", "join"]),
+  toolkitRouteMeta("inspector", "utilities", ["inspect", "mime", "signature", "magic", "exif", "checksum", "privacy"]),
+  toolkitRouteMeta("ocr", "utilities", ["ocr", "tesseract", "scan", "text", "table", "extract"]),
+  toolkitRouteMeta("advanced", "utilities", ["hex", "binary", "integrity", "checksum", "structure", "split"]),
   {
     id: "help",
     label: "Help Centre",

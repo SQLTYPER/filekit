@@ -65,6 +65,45 @@
   --fk-danger-soft-light: rgba(185, 28, 28, 0.09);
   --fk-danger-soft-dark: rgba(248, 113, 113, 0.12);
 
+  /* Module identity accents (restrained, WCAG-safe on dark & light Graphite surfaces) */
+  --fk-mod-coral-light: #dc2626;
+  --fk-mod-coral-dark: #ff6b7a;
+  --fk-mod-coral-soft-light: rgba(220, 38, 38, 0.09);
+  --fk-mod-coral-soft-dark: rgba(255, 107, 122, 0.13);
+  --fk-mod-coral-border-light: rgba(220, 38, 38, 0.25);
+  --fk-mod-coral-border-dark: rgba(255, 107, 122, 0.28);
+
+  --fk-mod-amber-light: #b45309;
+  --fk-mod-amber-dark: #f5a524;
+  --fk-mod-amber-soft-light: rgba(180, 83, 9, 0.1);
+  --fk-mod-amber-soft-dark: rgba(245, 165, 36, 0.13);
+  --fk-mod-amber-border-light: rgba(180, 83, 9, 0.26);
+  --fk-mod-amber-border-dark: rgba(245, 165, 36, 0.28);
+
+  --fk-mod-emerald-light: #047857;
+  --fk-mod-emerald-dark: #34d399;
+  --fk-mod-emerald-soft-light: rgba(4, 120, 87, 0.09);
+  --fk-mod-emerald-soft-dark: rgba(52, 211, 153, 0.13);
+  --fk-mod-emerald-border-light: rgba(4, 120, 87, 0.25);
+  --fk-mod-emerald-border-dark: rgba(52, 211, 153, 0.28);
+
+  --fk-mod-pink-light: #be185d;
+  --fk-mod-pink-dark: #f472b6;
+  --fk-mod-pink-soft-light: rgba(190, 24, 93, 0.09);
+  --fk-mod-pink-soft-dark: rgba(244, 114, 182, 0.13);
+  --fk-mod-pink-border-light: rgba(190, 24, 93, 0.25);
+  --fk-mod-pink-border-dark: rgba(244, 114, 182, 0.28);
+
+  --fk-mod-cyan-light: #0e7490;
+  --fk-mod-cyan-dark: #22d3ee;
+  --fk-mod-cyan-soft-light: rgba(14, 116, 144, 0.09);
+  --fk-mod-cyan-soft-dark: rgba(34, 211, 238, 0.13);
+  --fk-mod-cyan-border-light: rgba(14, 116, 144, 0.25);
+  --fk-mod-cyan-border-dark: rgba(34, 211, 238, 0.28);
+
+  --fk-mod-violet-border-light: rgba(109, 88, 230, 0.25);
+  --fk-mod-violet-border-dark: rgba(156, 142, 255, 0.28);
+
   /* Adaptive semantic aliases (fallback defaults for pre-light-dark engines) */
   --bg-app: var(--fk-bg-app-dark);
   --bg-sidebar: var(--fk-bg-sidebar-dark);
@@ -96,6 +135,23 @@
   --warning-soft: var(--fk-warning-soft-dark);
   --danger: var(--fk-danger-dark);
   --danger-soft: var(--fk-danger-soft-dark);
+
+  --mod-coral: var(--fk-mod-coral-dark);
+  --mod-coral-soft: var(--fk-mod-coral-soft-dark);
+  --mod-coral-border: var(--fk-mod-coral-border-dark);
+  --mod-amber: var(--fk-mod-amber-dark);
+  --mod-amber-soft: var(--fk-mod-amber-soft-dark);
+  --mod-amber-border: var(--fk-mod-amber-border-dark);
+  --mod-emerald: var(--fk-mod-emerald-dark);
+  --mod-emerald-soft: var(--fk-mod-emerald-soft-dark);
+  --mod-emerald-border: var(--fk-mod-emerald-border-dark);
+  --mod-pink: var(--fk-mod-pink-dark);
+  --mod-pink-soft: var(--fk-mod-pink-soft-dark);
+  --mod-pink-border: var(--fk-mod-pink-border-dark);
+  --mod-cyan: var(--fk-mod-cyan-dark);
+  --mod-cyan-soft: var(--fk-mod-cyan-soft-dark);
+  --mod-cyan-border: var(--fk-mod-cyan-border-dark);
+  --mod-violet-border: var(--fk-mod-violet-border-dark);
 
   /* Elevation & Apple Liquid Glass material tokens */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -170,6 +226,23 @@
     --warning-soft: light-dark(var(--fk-warning-soft-light), var(--fk-warning-soft-dark));
     --danger: light-dark(var(--fk-danger-light), var(--fk-danger-dark));
     --danger-soft: light-dark(var(--fk-danger-soft-light), var(--fk-danger-soft-dark));
+
+    --mod-coral: light-dark(var(--fk-mod-coral-light), var(--fk-mod-coral-dark));
+    --mod-coral-soft: light-dark(var(--fk-mod-coral-soft-light), var(--fk-mod-coral-soft-dark));
+    --mod-coral-border: light-dark(var(--fk-mod-coral-border-light), var(--fk-mod-coral-border-dark));
+    --mod-amber: light-dark(var(--fk-mod-amber-light), var(--fk-mod-amber-dark));
+    --mod-amber-soft: light-dark(var(--fk-mod-amber-soft-light), var(--fk-mod-amber-soft-dark));
+    --mod-amber-border: light-dark(var(--fk-mod-amber-border-light), var(--fk-mod-amber-border-dark));
+    --mod-emerald: light-dark(var(--fk-mod-emerald-light), var(--fk-mod-emerald-dark));
+    --mod-emerald-soft: light-dark(var(--fk-mod-emerald-soft-light), var(--fk-mod-emerald-soft-dark));
+    --mod-emerald-border: light-dark(var(--fk-mod-emerald-border-light), var(--fk-mod-emerald-border-dark));
+    --mod-pink: light-dark(var(--fk-mod-pink-light), var(--fk-mod-pink-dark));
+    --mod-pink-soft: light-dark(var(--fk-mod-pink-soft-light), var(--fk-mod-pink-soft-dark));
+    --mod-pink-border: light-dark(var(--fk-mod-pink-border-light), var(--fk-mod-pink-border-dark));
+    --mod-cyan: light-dark(var(--fk-mod-cyan-light), var(--fk-mod-cyan-dark));
+    --mod-cyan-soft: light-dark(var(--fk-mod-cyan-soft-light), var(--fk-mod-cyan-soft-dark));
+    --mod-cyan-border: light-dark(var(--fk-mod-cyan-border-light), var(--fk-mod-cyan-border-dark));
+    --mod-violet-border: light-dark(var(--fk-mod-violet-border-light), var(--fk-mod-violet-border-dark));
 
     --shadow-sm: light-dark(
       0 1px 3px rgba(15, 23, 42, 0.06),

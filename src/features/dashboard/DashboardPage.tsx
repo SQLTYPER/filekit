@@ -1,31 +1,22 @@
 import { useMemo, useState } from "react";
 import {
   Activity,
-  Archive,
   ArrowUpRight,
-  Binary,
   Clock,
-  Code2,
-  FileText,
-  Film,
-  FolderKanban,
-  FolderSearch,
-  Image as ImageIcon,
   Layers,
-  ScanText,
   Search,
   ShieldCheck,
   Sparkles,
   Star,
   Trash2,
-  Type,
   XCircle,
-  type LucideIcon,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { getRouteMeta } from "@/app/routes";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { EmptyState } from "@/components/common/EmptyState";
 import { FileDropZone } from "@/components/common/FileDropZone";
+import { MODULE_ICONS } from "@/components/common/ModuleIcon";
 import { PrivacyBadge } from "@/components/common/PrivacyBadge";
 import { RecentActionsStrip } from "@/components/common/RecentActionsStrip";
 import { SelectedFileCard } from "@/components/common/SelectedFileCard";
@@ -34,92 +25,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { searchActions } from "@/data/actionCatalog";
+import { PRIMARY_MODULES, UTILITY_MODULES } from "@/data/moduleIdentity";
 import { useFileSelection } from "@/hooks/useFileSelection";
 import { useAppState } from "@/stores/appStore";
 import { useSettings } from "@/stores/settingsStore";
-import type { ToolkitId } from "@/types/navigation";
 import { formatRelativeTime } from "@/utils/format";
-
-interface QuickCategory {
-  id: ToolkitId;
-  title: string;
-  subtitle: string;
-  icon: LucideIcon;
-  accentClass: string;
-}
-
-const QUICK_CATEGORIES: readonly QuickCategory[] = [
-  {
-    id: "pdf",
-    title: "PDF Toolkit",
-    subtitle: "Merge, split, compress, rotate & convert",
-    icon: FileText,
-    accentClass: "text-accent border-accent-border bg-accent-soft",
-  },
-  {
-    id: "images",
-    title: "Image Toolkit",
-    subtitle: "Convert, resize, crop, compress & EXIF",
-    icon: ImageIcon,
-    accentClass: "text-violet border-violet/30 bg-violet-soft",
-  },
-  {
-    id: "archives",
-    title: "Archive Toolkit",
-    subtitle: "ZIP, 7Z, TAR, GZ, BZ2 & XZ safely",
-    icon: Archive,
-    accentClass: "text-accent border-accent-border bg-accent-soft",
-  },
-  {
-    id: "documents",
-    title: "Document Toolkit",
-    subtitle: "Convert, extract text, diff & Markdown",
-    icon: Type,
-    accentClass: "text-violet border-violet/30 bg-violet-soft",
-  },
-  {
-    id: "developer",
-    title: "Developer Toolkit",
-    subtitle: "JSON, XML, Base64, hashes, UUID & JWT",
-    icon: Code2,
-    accentClass: "text-accent border-accent-border bg-accent-soft",
-  },
-  {
-    id: "media",
-    title: "Audio & Video",
-    subtitle: "Convert, trim & inspect via local FFmpeg",
-    icon: Film,
-    accentClass: "text-violet border-violet/30 bg-violet-soft",
-  },
-  {
-    id: "file-management",
-    title: "File Management",
-    subtitle: "Bulk rename, duplicates & folder stats",
-    icon: FolderKanban,
-    accentClass: "text-accent border-accent-border bg-accent-soft",
-  },
-  {
-    id: "inspector",
-    title: "File Inspector",
-    subtitle: "Signatures, MIME types & privacy check",
-    icon: FolderSearch,
-    accentClass: "text-violet border-violet/30 bg-violet-soft",
-  },
-  {
-    id: "ocr",
-    title: "OCR & Extraction",
-    subtitle: "Local text & table recognition",
-    icon: ScanText,
-    accentClass: "text-accent border-accent-border bg-accent-soft",
-  },
-  {
-    id: "advanced",
-    title: "Advanced Toolkit",
-    subtitle: "Hex view, binary diff & split/join",
-    icon: Binary,
-    accentClass: "text-violet border-violet/30 bg-violet-soft",
-  },
-];
+import { SPRING_QUICK } from "@/utils/motion";
 
 export function DashboardPage() {
   const {
@@ -418,52 +329,132 @@ export function DashboardPage() {
         )}
       </section>
 
-      {/* All 10 Toolkit Categories */}
-      <section aria-labelledby="categories-heading" className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 id="categories-heading" className="text-sm font-semibold text-text-primary">
-            Toolkits
-          </h2>
-          <span className="text-xs text-text-muted">10 modular local suites</span>
+      {/* Primary 7 Module Cards (single source of truth shared with Sidebar) */}
+      <section aria-labelledby="categories-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="categories-heading" className="text-sm font-semibold text-text-primary">
+              Toolkits
+            </h2>
+            <p className="text-xs text-text-secondary">
+              Choose a workspace to process files privately on your device.
+            </p>
+          </div>
+          <span className="text-xs text-text-muted">7 core modules · 3 utilities</span>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {QUICK_CATEGORIES.map((category) => {
-            const Icon = category.icon;
-            const pinned = favourites.includes(category.id);
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {PRIMARY_MODULES.map((mod) => {
+            const Icon = MODULE_ICONS[mod.id];
+            const pinned = favourites.includes(mod.id);
             return (
-              <button
-                key={category.id}
+              <motion.button
+                key={mod.id}
                 type="button"
-                onClick={() => navigate(category.id)}
-                className="group flex flex-col justify-between rounded-xl border border-border-default bg-surface p-3.5 text-left shadow-sm transition-all duration-150 hover:border-border-strong hover:bg-surface-hover"
+                onClick={() => navigate(mod.id)}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={SPRING_QUICK}
+                className="group flex h-full flex-col justify-between rounded-2xl border border-border-default bg-surface/92 p-4 text-left shadow-sm transition-colors duration-150 hover:border-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <div className="flex w-full items-start justify-between gap-2">
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${category.accentClass}`}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                <div>
+                  <div className="flex w-full items-start justify-between gap-3">
+                    <div
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                      style={{
+                        backgroundColor: mod.softVar,
+                        borderColor: mod.borderVar,
+                        color: mod.accentVar,
+                      }}
+                    >
+                      <Icon
+                        className="h-5 w-5"
+                        role="img"
+                        aria-label={mod.iconLabel}
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {pinned && (
+                        <Star
+                          className="h-3.5 w-3.5 fill-warning text-warning"
+                          aria-label="Favourited"
+                        />
+                      )}
+                      <ArrowUpRight
+                        className="h-4 w-4 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-text-primary"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
+
+                  <div className="mt-3.5 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="text-[10px] font-semibold uppercase tracking-wider"
+                        style={{ color: mod.accentVar }}
+                      >
+                        {mod.category}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-semibold tracking-tight text-text-primary">
+                      {mod.name}
+                    </h3>
+                    <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary">
+                      {mod.description}
+                    </p>
+                  </div>
+                </div>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Secondary Utilities Strip */}
+        <div className="grid gap-3 sm:grid-cols-3">
+          {UTILITY_MODULES.map((mod) => {
+            const Icon = MODULE_ICONS[mod.id];
+            const pinned = favourites.includes(mod.id);
+            return (
+              <motion.button
+                key={mod.id}
+                type="button"
+                onClick={() => navigate(mod.id)}
+                whileTap={{ scale: 0.985 }}
+                transition={SPRING_QUICK}
+                className="group flex items-start gap-3 rounded-xl border border-border-subtle bg-inset/60 p-3 text-left transition-colors duration-150 hover:border-border-default hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <div
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+                  style={{
+                    backgroundColor: mod.softVar,
+                    borderColor: mod.borderVar,
+                    color: mod.accentVar,
+                  }}
+                >
+                  <Icon className="h-4 w-4" role="img" aria-label={mod.iconLabel} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="truncate text-xs font-semibold text-text-primary">
+                      {mod.name}
+                    </h3>
+                    {mod.planned && (
+                      <Badge variant="neutral" className="text-[9px]">
+                        Planned
+                      </Badge>
+                    )}
                     {pinned && (
                       <Star
-                        className="h-3.5 w-3.5 fill-warning text-warning"
+                        className="h-3 w-3 shrink-0 fill-warning text-warning"
                         aria-label="Favourited"
                       />
                     )}
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-text-primary"
-                      aria-hidden="true"
-                    />
                   </div>
-                </div>
-                <div className="mt-3">
-                  <h3 className="text-xs font-semibold text-text-primary">{category.title}</h3>
-                  <p className="mt-0.5 text-[11px] leading-snug text-text-secondary">
-                    {category.subtitle}
+                  <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-text-secondary">
+                    {mod.description}
                   </p>
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
