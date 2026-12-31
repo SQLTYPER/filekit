@@ -48,6 +48,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.dataset.accent = settings.accentChoice;
+    document.documentElement.dataset.density = settings.density;
+  }, [settings.accentChoice, settings.density]);
+
   const updateSettings = useCallback(async (patch: Partial<AppSettings>) => {
     const next: AppSettings = { ...latestRef.current, ...patch };
     latestRef.current = next;

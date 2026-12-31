@@ -1,22 +1,76 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowRight, BookOpen, FileText, Keyboard, Moon, Search, Sparkles, Star, Sun, Trash2 } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  BookOpen,
+  FileText,
+  Keyboard,
+  Moon,
+  Search,
+  Settings,
+  Sparkles,
+  Star,
+  Sun,
+  Trash2,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { ROUTES } from "@/app/routes";
 import { ACTION_CATALOG } from "@/data/actionCatalog";
 import { useTheme } from "@/hooks/useTheme";
 import { cleanupTempStorage } from "@/services/storageService";
 import { useAppState } from "@/stores/appStore";
+import { useSettings } from "@/stores/settingsStore";
 import { cn } from "@/utils/cn";
 import { SPRING_PANEL } from "@/utils/motion";
+
+const RECENT_COMMANDS_KEY = "filekit.palette.recent";
 
 interface PaletteAction {
   id: string;
   label: string;
   description: string;
-  group: string;
+  group: "Tools" | "Actions" | "Navigation" | "Settings" | "Favourite" | "Recent";
   keywords: string[];
   shortcut?: string;
   onSelect: () => void;
+}
+
+function loadRecentCommands(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_COMMANDS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string").slice(0, 6)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentCommand(id: string): void {
+  try {
+    const next = [id, ...loadRecentCommands().filter((x) => x !== id)].slice(0, 6);
+    localStorage.setItem(RECENT_COMMANDS_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage errors gracefully.
+  }
+}
+
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="rounded bg-accent-soft px-0.5 text-accent">
+        {text.slice(idx, idx + q.length)}
+      </mark>
+      {text.slice(idx + q.length)}
+    </>
+  );
 }
 
 export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
@@ -32,10 +86,13 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
     recordActivity,
   } = useAppState();
   const { resolvedTheme, setTheme } = useTheme();
+  const { settings, updateSettings } = useSettings();
 
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [recentIds, setRecentIds] = useState<string[]>(loadRecentCommands);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const actions = useMemo<PaletteAction[]>(() => {
     const navItems: PaletteAction[] = ROUTES.map((route) => {
@@ -44,7 +101,13 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
         id: `nav-${route.id}`,
         label: route.label,
         description: route.description,
-        group: fav ? "Favourite" : route.isToolkit ? "Toolkits" : "Navigation",
+        group: fav
+          ? "Favourite"
+          : route.id === "settings"
+            ? "Settings"
+            : route.isToolkit
+              ? "Tools"
+              : "Navigation",
         keywords: [...route.keywords, ...(fav ? ["favourite", "pinned", "star"] : [])],
         shortcut: route.id === "help" ? "F1" : route.id === "settings" ? "Ctrl+," : undefined,
         onSelect: () => navigate(route.id),
@@ -58,7 +121,7 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
               id: "action-open-queue",
               label: "Open Processing Queue",
               description: "Inspect active jobs, progress, cancellations, and history.",
-              group: "Actions",
+              group: "Actions" as const,
               keywords: ["queue", "jobs", "progress", "cancel", "history"],
               onSelect: () => onOpenQueue(),
             },
@@ -68,7 +131,7 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
         id: "action-shortcuts",
         label: "View keyboard shortcuts",
         description: "Open the verified shortcut reference synchronized with FileKit.",
-        group: "Help",
+        group: "Navigation",
         keywords: ["shortcuts", "keyboard", "hotkeys", "keys", "ctrl", "f1"],
         shortcut: "F1",
         onSelect: () => navigate("help"),
@@ -77,18 +140,44 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
         id: "action-welcome-tour",
         label: "Replay welcome guide",
         description: "Open the 6-step FileKit first-time onboarding tour.",
-        group: "Help",
+        group: "Actions",
         keywords: ["tour", "onboarding", "welcome", "intro", "guide", "beginner"],
         onSelect: () => openOnboarding(),
       },
       {
-        id: "action-toggle-theme",
+        id: "settings-toggle-theme",
         label: `Switch to ${resolvedTheme === "dark" ? "Light" : "Dark"} theme`,
-        description: "Toggle between Premium Graphite dark and light appearances.",
-        group: "Actions",
+        description: "Toggle between Graphite Midnight dark and crisp light themes.",
+        group: "Settings",
         keywords: ["theme", "dark", "light", "appearance"],
         onSelect: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
       },
+      {
+        id: "settings-density",
+        label: `Switch to ${settings.density === "compact" ? "Comfortable" : "Compact"} density`,
+        description: "Adjust interface spacing for touch-friendly or high-density desktop use.",
+        group: "Settings",
+        keywords: ["density", "compact", "comfortable", "spacing", "layout"],
+        onSelect: () =>
+          void updateSettings({
+            density: settings.density === "compact" ? "comfortable" : "compact",
+          }),
+      },
+      ...(
+        [
+          { id: "beginner", label: "Beginner mode" },
+          { id: "advanced", label: "Advanced mode" },
+          { id: "power", label: "Power User mode" },
+        ] as const
+      ).map((m) => ({
+        id: `settings-mode-${m.id}`,
+        label: `Switch to ${m.label}`,
+        description:
+          m.id === settings.uiMode ? "Currently active experience level." : "Apply immediately and save locally.",
+        group: "Settings" as const,
+        keywords: ["mode", "experience", "level", m.id],
+        onSelect: () => void updateSettings({ uiMode: m.id }),
+      })),
       {
         id: "action-clean-temp",
         label: "Clean temporary workspace",
@@ -118,11 +207,11 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
       });
     }
 
-    const recentItems: PaletteAction[] = recentFiles.slice(0, 6).map((f) => ({
-      id: `recent-${f.id}`,
+    const recentFileItems: PaletteAction[] = recentFiles.slice(0, 5).map((f) => ({
+      id: `recent-file-${f.id}`,
       label: f.name,
       description: `Recent file (${f.detection?.detectedKind ?? f.extension.toUpperCase()})`,
-      group: "Recent File",
+      group: "Recent",
       keywords: [f.name, f.extension, "recent", "file"],
       onSelect: () => {
         const target = f.detection?.recommendedToolkits[0] ?? "inspector";
@@ -134,12 +223,12 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
       id: `task-${action.id}`,
       label: action.label,
       description: `${action.description} (${action.formats})`,
-      group: action.toolkitLabel,
+      group: "Tools",
       keywords: [...action.synonyms, action.formats, action.toolkitLabel],
       onSelect: () => navigate(action.toolkitId),
     }));
 
-    return [...navItems, ...taskItems, ...quickItems, ...recentItems];
+    return [...navItems, ...taskItems, ...quickItems, ...recentFileItems];
   }, [
     clearSelectedFiles,
     favourites,
@@ -151,27 +240,52 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
     resolvedTheme,
     selectedFiles.length,
     setTheme,
+    settings.density,
+    settings.uiMode,
+    updateSettings,
   ]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
-    if (!term) return actions;
+    if (!term) {
+      const recentSet = new Set(recentIds);
+      const recents = recentIds
+        .map((id) => actions.find((a) => a.id === id))
+        .filter((a): a is PaletteAction => Boolean(a))
+        .map((a) => ({ ...a, group: "Recent" as const }));
+      const rest = actions.filter((a) => !recentSet.has(a.id));
+      return [...recents, ...rest];
+    }
     return actions.filter((action) => {
       const haystack = `${action.label} ${action.description} ${action.group} ${action.keywords.join(" ")}`.toLowerCase();
       return haystack.includes(term);
     });
-  }, [actions, query]);
+  }, [actions, query, recentIds]);
 
   useEffect(() => {
     setActiveIndex(0);
   }, [query, commandPaletteOpen]);
 
+  // Save and restore focus cleanly on open / close.
   useEffect(() => {
     if (commandPaletteOpen) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setQuery("");
+      setRecentIds(loadRecentCommands());
       requestAnimationFrame(() => inputRef.current?.focus());
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
     }
   }, [commandPaletteOpen]);
+
+  const runAction = (item: PaletteAction) => {
+    saveRecentCommand(item.id);
+    setRecentIds(loadRecentCommands());
+    item.onSelect();
+    setCommandPaletteOpen(false);
+  };
 
   useEffect(() => {
     if (!commandPaletteOpen) return;
@@ -190,14 +304,12 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
       } else if (event.key === "Enter") {
         event.preventDefault();
         const item = filtered[activeIndex];
-        if (item) {
-          item.onSelect();
-          setCommandPaletteOpen(false);
-        }
+        if (item) runAction(item);
       }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex, commandPaletteOpen, filtered, setCommandPaletteOpen]);
 
   return (
@@ -236,7 +348,7 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
                 type="text"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search toolkits, pages, or actions…"
+                placeholder="Search tools, actions, settings, or navigation…"
                 className="w-full bg-transparent text-sm text-text-primary placeholder:text-text-muted focus:outline-none"
               />
               <kbd className="rounded border border-border-default bg-surface px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
@@ -278,14 +390,11 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
                   {filtered.map((item, idx) => {
                     const selected = idx === activeIndex;
                     return (
-                      <li key={item.id} role="option" aria-selected={selected}>
+                      <li key={`${item.group}-${item.id}`} role="option" aria-selected={selected}>
                         <button
                           type="button"
                           onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={() => {
-                            item.onSelect();
-                            setCommandPaletteOpen(false);
-                          }}
+                          onClick={() => runAction(item)}
                           className={cn(
                             "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors",
                             selected
@@ -295,7 +404,7 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <span className="shrink-0 text-accent">
-                              {item.id === "action-toggle-theme" ? (
+                              {item.id === "settings-toggle-theme" ? (
                                 resolvedTheme === "dark" ? (
                                   <Sun className="h-4 w-4" aria-hidden="true" />
                                 ) : (
@@ -307,9 +416,11 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
                                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                               ) : item.id === "nav-help" ? (
                                 <BookOpen className="h-4 w-4" aria-hidden="true" />
+                              ) : item.group === "Settings" ? (
+                                <Settings className="h-4 w-4" aria-hidden="true" />
                               ) : item.id === "action-open-queue" ? (
                                 <Activity className="h-4 w-4" aria-hidden="true" />
-                              ) : item.id.startsWith("recent-") ? (
+                              ) : item.id.startsWith("recent-file-") ? (
                                 <FileText className="h-4 w-4" aria-hidden="true" />
                               ) : item.group === "Favourite" ? (
                                 <Star className="h-4 w-4 fill-accent" aria-hidden="true" />
@@ -322,9 +433,11 @@ export function CommandPalette({ onOpenQueue }: { onOpenQueue?: () => void }) {
                             </span>
                             <div className="min-w-0">
                               <p className="truncate text-sm font-medium text-text-primary">
-                                {item.label}
+                                <HighlightMatch text={item.label} query={query} />
                               </p>
-                              <p className="truncate text-xs text-text-muted">{item.description}</p>
+                              <p className="truncate text-xs text-text-muted">
+                                <HighlightMatch text={item.description} query={query} />
+                              </p>
                             </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">

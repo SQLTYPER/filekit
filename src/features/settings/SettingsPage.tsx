@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import {
+  Bookmark,
   BookOpen,
   CheckCircle2,
   Cpu,
@@ -35,7 +36,11 @@ import {
 } from "@/services/storageService";
 import { useAppState } from "@/stores/appStore";
 import { useSettings } from "@/stores/settingsStore";
-import type { ThemePreference } from "@/types/settings";
+import { ACCENT_CHOICES, type ThemePreference } from "@/types/settings";
+
+const PresetManagerModal = lazy(() =>
+  import("@/components/common/PresetManagerModal").then((m) => ({ default: m.PresetManagerModal }))
+);
 import type { AppInfo, ExternalEngineStatus, TempStorageInfo } from "@/types/storage";
 import { cn } from "@/utils/cn";
 import { formatBytes, formatDateTime } from "@/utils/format";
@@ -66,6 +71,7 @@ export function SettingsPage() {
   const [dirFeedback, setDirFeedback] = useState<string | null>(null);
   const [mediaStatus, setMediaStatus] = useState<MediaEngineStatus | null>(null);
   const [mediaFeedback, setMediaFeedback] = useState<string | null>(null);
+  const [presetsOpen, setPresetsOpen] = useState(false);
 
   const refreshStorage = useCallback(async () => {
     try {
@@ -138,6 +144,11 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      {presetsOpen && (
+        <Suspense fallback={null}>
+          <PresetManagerModal open={presetsOpen} onClose={() => setPresetsOpen(false)} />
+        </Suspense>
+      )}
       <PageHeader
         title="Settings"
         description="Preferences are saved locally on this device and never synchronized to any cloud service."
@@ -194,20 +205,100 @@ export function SettingsPage() {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-2 text-xs">
-          {(["beginner", "advanced"] as const).map((mode) => (
-            <Button
-              key={mode}
-              size="sm"
-              variant={settings.uiMode === mode ? "primary" : "secondary"}
-              onClick={() => void updateSettings({ uiMode: mode })}
-            >
-              {mode === "beginner" ? "Beginner mode (guided defaults)" : "Advanced mode (full controls)"}
-            </Button>
-          ))}
-          <span className="ml-2 inline-flex items-center gap-1 text-text-muted">
-            Key terms: <HelpTip term="Lossless" /> <HelpTip term="Metadata" /> <HelpTip term="DPI" /> <HelpTip term="Bitrate" />
-          </span>
+        <CardContent className="space-y-4 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                { id: "beginner" as const, label: "Beginner (guided defaults)" },
+                { id: "advanced" as const, label: "Advanced (detailed controls)" },
+                { id: "power" as const, label: "Power User (shortcuts & presets)" },
+              ] as const
+            ).map((mode) => (
+              <Button
+                key={mode.id}
+                size="sm"
+                variant={settings.uiMode === mode.id ? "primary" : "secondary"}
+                onClick={() => void updateSettings({ uiMode: mode.id })}
+              >
+                {mode.label}
+              </Button>
+            ))}
+          </div>
+
+          <Separator />
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1.5">
+              <p className="font-medium text-text-primary">Accent colour</p>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Accent colour">
+                {ACCENT_CHOICES.map((opt) => {
+                  const selected = settings.accentChoice === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-label={opt.label}
+                      title={opt.label}
+                      onClick={() => void updateSettings({ accentChoice: opt.id })}
+                      className={cn(
+                        "h-7 w-7 rounded-full border-2 transition-transform hover:scale-110",
+                        selected ? "border-text-primary ring-2 ring-accent/40" : "border-transparent"
+                      )}
+                      style={{ backgroundColor: opt.swatch }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="font-medium text-text-primary">Workspace density</p>
+              <div className="inline-flex rounded-lg border border-border-default bg-inset p-0.5">
+                {(["comfortable", "compact"] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={settings.density === d}
+                    onClick={() => void updateSettings({ density: d })}
+                    className={cn(
+                      "rounded-md px-2.5 py-1 capitalize transition-colors",
+                      settings.density === d
+                        ? "bg-surface font-medium text-text-primary shadow-sm"
+                        : "text-text-muted hover:text-text-primary"
+                    )}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setPresetsOpen(true)}>
+                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                Manage workflow presets
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  void updateSettings({
+                    dashboardHiddenSections: [],
+                    dashboardModuleOrder: [],
+                  })
+                }
+              >
+                Reset dashboard layout
+              </Button>
+            </div>
+            <span className="inline-flex items-center gap-1 text-text-muted">
+              Key terms: <HelpTip term="Lossless" /> <HelpTip term="Metadata" /> <HelpTip term="DPI" /> <HelpTip term="Bitrate" />
+            </span>
+          </div>
         </CardContent>
       </Card>
 

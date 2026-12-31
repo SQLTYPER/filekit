@@ -1,11 +1,27 @@
 import { load, type Store } from "@tauri-apps/plugin-store";
-import { DEFAULT_SETTINGS, type AppSettings, type ThemePreference } from "@/types/settings";
+import { TOOLKIT_IDS } from "@/app/routes";
+import {
+  ACCENT_CHOICES,
+  DASHBOARD_SECTIONS,
+  DEFAULT_SETTINGS,
+  type AccentChoice,
+  type AppSettings,
+  type DashboardSectionId,
+  type DensityPreference,
+  type ThemePreference,
+  type UiMode,
+} from "@/types/settings";
+import type { ToolkitId } from "@/types/navigation";
 import { isNativeRuntime } from "./native";
 
 const STORE_FILENAME = "filekit-settings.json";
 const STORE_KEY = "preferences";
 const LOCAL_STORAGE_KEY = "filekit.settings";
 const THEME_META_KEY = "filekit.theme";
+
+const VALID_ACCENTS = new Set<string>(ACCENT_CHOICES.map((a) => a.id));
+const VALID_SECTIONS = new Set<string>(DASHBOARD_SECTIONS.map((s) => s.id));
+const VALID_TOOLKITS = new Set<string>(TOOLKIT_IDS);
 
 let storePromise: Promise<Store> | null = null;
 
@@ -25,16 +41,51 @@ function normalizeTheme(value: unknown): ThemePreference {
     : DEFAULT_SETTINGS.theme;
 }
 
-function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSettings {
+function normalizeUiMode(value: unknown): UiMode {
+  return value === "advanced" || value === "power" ? value : "beginner";
+}
+
+function normalizeAccent(value: unknown): AccentChoice {
+  return typeof value === "string" && VALID_ACCENTS.has(value)
+    ? (value as AccentChoice)
+    : DEFAULT_SETTINGS.accentChoice;
+}
+
+function normalizeDensity(value: unknown): DensityPreference {
+  return value === "compact" ? "compact" : "comfortable";
+}
+
+export function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSettings {
   return {
     theme: normalizeTheme(raw?.theme),
-    uiMode: raw?.uiMode === "advanced" ? "advanced" : "beginner",
+    uiMode: normalizeUiMode(raw?.uiMode),
+    accentChoice: normalizeAccent(raw?.accentChoice),
+    density: normalizeDensity(raw?.density),
     onboardingComplete:
       typeof raw?.onboardingComplete === "boolean"
         ? raw.onboardingComplete
         : DEFAULT_SETTINGS.onboardingComplete,
     dismissedTips: Array.isArray(raw?.dismissedTips)
       ? raw.dismissedTips.filter((t): t is string => typeof t === "string" && t.trim().length > 0)
+      : [],
+    dashboardHiddenSections: Array.isArray(raw?.dashboardHiddenSections)
+      ? raw.dashboardHiddenSections.filter(
+          (id): id is DashboardSectionId => typeof id === "string" && VALID_SECTIONS.has(id)
+        )
+      : [],
+    dashboardModuleOrder: Array.isArray(raw?.dashboardModuleOrder)
+      ? raw.dashboardModuleOrder.filter(
+          (id): id is ToolkitId => typeof id === "string" && VALID_TOOLKITS.has(id)
+        )
+      : [],
+    favouriteActions: Array.isArray(raw?.favouriteActions)
+      ? Array.from(
+          new Set(
+            raw.favouriteActions.filter(
+              (id): id is string => typeof id === "string" && id.trim().length > 0
+            )
+          )
+        )
       : [],
     defaultOutputDirectory:
       typeof raw?.defaultOutputDirectory === "string" && raw.defaultOutputDirectory.trim()

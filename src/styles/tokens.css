@@ -227,6 +227,51 @@
   color-scheme: light;
 }
 
+/* Custom user accent colour overrides (Personal Workspace) */
+:root[data-accent="violet"] {
+  --accent: var(--mod-violet);
+  --accent-soft: var(--mod-violet-soft);
+  --accent-border: var(--mod-violet-border);
+  --primary-gradient: linear-gradient(135deg, #a78bfa 0%, #bb91ff 55%, #f18bc9 100%);
+}
+:root[data-accent="emerald"] {
+  --accent: var(--mod-emerald);
+  --accent-soft: var(--mod-emerald-soft);
+  --accent-border: var(--mod-emerald-border);
+  --primary-gradient: linear-gradient(135deg, #34d399 0%, #5bdba4 55%, #55d6dc 100%);
+}
+:root[data-accent="coral"] {
+  --accent: var(--mod-coral);
+  --accent-soft: var(--mod-coral-soft);
+  --accent-border: var(--mod-coral-border);
+  --primary-gradient: linear-gradient(135deg, #ff777f 0%, #f18bc9 100%);
+}
+:root[data-accent="amber"] {
+  --accent: var(--mod-amber);
+  --accent-soft: var(--mod-amber-soft);
+  --accent-border: var(--mod-amber-border);
+  --primary-gradient: linear-gradient(135deg, #f5b94f 0%, #fb923c 100%);
+}
+:root[data-accent="pink"] {
+  --accent: var(--mod-pink);
+  --accent-soft: var(--mod-pink-soft);
+  --accent-border: var(--mod-pink-border);
+  --primary-gradient: linear-gradient(135deg, #f18bc9 0%, #a78bfa 100%);
+}
+:root[data-accent="cyan"] {
+  --accent: var(--mod-cyan);
+  --accent-soft: var(--mod-cyan-soft);
+  --accent-border: var(--mod-cyan-border);
+  --primary-gradient: linear-gradient(135deg, #55d6dc 0%, #548bff 100%);
+}
+
+/* Compact density adjustment for Power Users */
+:root[data-density="compact"] {
+  --topbar-height: 44px;
+  --statusbar-height: 26px;
+  --sidebar-width: 224px;
+}
+
 @supports (color: light-dark(white, black)) {
   :root {
     --bg-app: light-dark(var(--fk-bg-app-light), var(--fk-bg-app-dark));

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AlertTriangle, ArrowUpRight, FileText, Lock, X } from "lucide-react";
 import { getRouteMeta } from "@/app/routes";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,13 @@ export function SelectedFileCard({
   onOpenToolkit?: (toolkit: ToolkitId) => void;
 }) {
   const detection = file.detection;
+  const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
+
+  const whyRecommended = detection
+    ? detection.extensionMismatch
+      ? "Matched by real file signature bytes, which differ from the filename extension."
+      : `Detected as ${detection.detectedKind} (${detection.detectedMime}) locally.`
+    : null;
 
   return (
     <div className="rounded-xl border border-border-default bg-surface px-4 py-3 transition-colors hover:border-border-strong">
@@ -74,35 +82,46 @@ export function SelectedFileCard({
               )}
             </div>
 
-            {detection && detection.recommendedToolkits.length > 0 && onOpenToolkit && (
-              <div className="mt-2.5 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-1 text-[11px] text-text-muted">Recommended:</span>
-                  {detection.recommendedToolkits.map((toolkitId, idx) => {
-                    const meta = getRouteMeta(toolkitId);
-                    const isPrimary = idx === 0;
-                    return (
-                      <button
-                        key={toolkitId}
-                        type="button"
-                        onClick={() => onOpenToolkit(toolkitId)}
-                        className={
-                          isPrimary
-                            ? "inline-flex items-center gap-1 rounded-md border border-accent/50 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/20"
-                            : "inline-flex items-center gap-1 rounded-md border border-border-default bg-inset px-2 py-0.5 text-[11px] font-medium text-text-secondary transition-colors hover:border-accent-border hover:bg-accent-soft hover:text-accent"
-                        }
-                      >
-                        {meta.shortLabel}
-                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                      </button>
-                    );
-                  })}
+            {detection &&
+              detection.recommendedToolkits.length > 0 &&
+              onOpenToolkit &&
+              !suggestionsDismissed && (
+                <div className="mt-2.5 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 text-[11px] text-text-muted">Recommended:</span>
+                    {detection.recommendedToolkits.map((toolkitId, idx) => {
+                      const meta = getRouteMeta(toolkitId);
+                      const isPrimary = idx === 0;
+                      return (
+                        <button
+                          key={toolkitId}
+                          type="button"
+                          onClick={() => onOpenToolkit(toolkitId)}
+                          className={
+                            isPrimary
+                              ? "inline-flex items-center gap-1 rounded-md border border-accent/50 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent transition-colors hover:bg-accent/20"
+                              : "inline-flex items-center gap-1 rounded-md border border-border-default bg-inset px-2 py-0.5 text-[11px] font-medium text-text-secondary transition-colors hover:border-accent-border hover:bg-accent-soft hover:text-accent"
+                          }
+                        >
+                          {meta.shortLabel}
+                          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => setSuggestionsDismissed(true)}
+                      className="ml-1 text-[10px] text-text-muted underline-offset-2 hover:text-text-primary hover:underline"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-text-muted">
+                    {whyRecommended ? `${whyRecommended} ` : ""}
+                    You can: {getQuickActionsForCategory(detection.category).join(" · ")}
+                  </p>
                 </div>
-                <p className="text-[11px] text-text-muted">
-                  You can: {getQuickActionsForCategory(detection.category).join(" · ")}
-                </p>
-              </div>
-            )}
+              )}
           </div>
         </div>
 
