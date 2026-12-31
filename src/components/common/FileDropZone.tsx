@@ -58,10 +58,10 @@ export function FileDropZone({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        "relative flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-8 text-center transition-all duration-150",
+        "relative flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-8 text-center transition-all duration-200",
         isDragOver
-          ? "border-accent bg-accent-soft"
-          : "border-border-strong bg-inset/70 hover:border-accent/60 hover:bg-inset"
+          ? "border-accent bg-accent-soft [box-shadow:0_0_0_2px_var(--accent-soft),inset_0_1px_0_var(--glass-specular)]"
+          : "border-border-strong bg-surface/55 [background-image:radial-gradient(60%_85%_at_50%_0%,var(--accent-soft),transparent_68%)] hover:border-accent/65 hover:bg-surface/80"
       )}
     >
       {!native && (

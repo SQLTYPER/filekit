@@ -43,9 +43,9 @@ export const MODULE_IDENTITIES: readonly ModuleIdentity[] = [
     description: "Resize, crop, enhance and convert images individually or in batches.",
     iconLabel: "Photograph landscape icon",
     featured: true,
-    accentVar: "var(--accent)",
-    softVar: "var(--accent-soft)",
-    borderVar: "var(--accent-border)",
+    accentVar: "var(--mod-blue)",
+    softVar: "var(--mod-blue-soft)",
+    borderVar: "var(--mod-blue-border)",
   },
   {
     id: "archives",
@@ -67,8 +67,8 @@ export const MODULE_IDENTITIES: readonly ModuleIdentity[] = [
     description: "Convert and manage documents across popular file formats.",
     iconLabel: "Layered document sheets icon",
     featured: true,
-    accentVar: "var(--violet)",
-    softVar: "var(--violet-soft)",
+    accentVar: "var(--mod-violet)",
+    softVar: "var(--mod-violet-soft)",
     borderVar: "var(--mod-violet-border)",
   },
   {

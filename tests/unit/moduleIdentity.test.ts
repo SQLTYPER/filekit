@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TOOLKIT_IDS, getRouteMeta } from "@/app/routes";
 import { MODULE_ICONS } from "@/components/common/ModuleIcon";
@@ -40,6 +42,26 @@ describe("Module Identity System", () => {
       const route = getRouteMeta(mod.id);
       expect(route.label).toBe(mod.name);
       expect(route.description).toBe(mod.description);
+    }
+  });
+
+  it("centralizes Graphite Midnight foundation and all 7 module hex tokens in tokens.css", () => {
+    const tokens = readFileSync(resolve(process.cwd(), "src/styles/tokens.css"), "utf8").toLowerCase();
+    for (const hex of [
+      "#11151e",
+      "#171e29",
+      "#202938",
+      "#548bff",
+      "#a78bfa",
+      "#ff777f",
+      "#62a5ff",
+      "#f5b94f",
+      "#bb91ff",
+      "#5bdba4",
+      "#f18bc9",
+      "#55d6dc",
+    ]) {
+      expect(tokens).toContain(hex);
     }
   });
 });

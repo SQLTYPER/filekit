@@ -65,8 +65,8 @@ export function DashboardPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-7">
 
-      {/* Hero / Branding header */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border-default bg-surface/92 p-6 shadow-sm sm:flex-row sm:items-center">
+      {/* Hero / Branding header with restrained dual blue/violet ambient lighting */}
+      <section className="fk-hero-surface flex flex-col justify-between gap-4 rounded-2xl border border-border-default p-6 sm:flex-row sm:items-center">
         <div className="flex items-start gap-4">
           <BrandLogo className="mt-0.5 h-11 w-11" />
           <div className="min-w-0">
@@ -308,7 +308,7 @@ export function DashboardPage() {
                     {job.progressPercent !== null && (
                       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-inset">
                         <div
-                          className="h-full rounded-full bg-accent transition-all duration-150"
+                          className="h-full rounded-full transition-all duration-150 [background-image:var(--primary-gradient)]"
                           style={{ width: `${Math.min(100, Math.max(0, job.progressPercent))}%` }}
                         />
                       </div>
@@ -355,16 +355,23 @@ export function DashboardPage() {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.985 }}
                 transition={SPRING_QUICK}
-                className="group flex h-full flex-col justify-between rounded-2xl border border-border-default bg-surface/92 p-4 text-left shadow-sm transition-colors duration-150 hover:border-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                style={
+                  {
+                    "--card-soft": mod.softVar,
+                    "--card-border": mod.borderVar,
+                  } as React.CSSProperties
+                }
+                className="fk-module-card group flex h-full flex-col justify-between rounded-2xl border border-border-default bg-surface/95 p-4 text-left shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <div>
+                <div className="relative z-[1]">
                   <div className="flex w-full items-start justify-between gap-3">
                     <div
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-transform duration-150 group-hover:scale-105"
                       style={{
                         backgroundColor: mod.softVar,
                         borderColor: mod.borderVar,
                         color: mod.accentVar,
+                        boxShadow: `inset 0 1px 0 var(--glass-specular), 0 6px 18px ${mod.softVar}`,
                       }}
                     >
                       <Icon

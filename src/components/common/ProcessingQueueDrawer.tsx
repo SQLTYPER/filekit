@@ -202,7 +202,7 @@ function JobCard({
         <div className="space-y-1">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-inset">
             <div
-              className="fk-shimmer h-full rounded-full bg-accent transition-[width] duration-200"
+              className="fk-shimmer h-full rounded-full transition-[width] duration-200 [background-image:var(--primary-gradient)]"
               style={{ width: `${pct ?? 10}%` }}
             />
           </div>

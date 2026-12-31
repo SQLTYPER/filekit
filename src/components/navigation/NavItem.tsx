@@ -41,7 +41,7 @@ export function NavItem({
           collapsed ? "justify-center px-2" : "gap-2.5 px-2.5",
           active
             ? "text-text-primary"
-            : "text-text-secondary hover:bg-surface-hover/65 hover:text-text-primary"
+            : "text-text-secondary hover:bg-surface-hover/70 hover:text-text-primary"
         )}
       >
         {active && (
@@ -49,10 +49,16 @@ export function NavItem({
             layoutId="fk-nav-active-pill"
             transition={SPRING_STANDARD}
             aria-hidden="true"
-            className="absolute inset-0 rounded-xl border border-border-default bg-surface-active/85 shadow-sm"
+            className="absolute inset-0 rounded-xl border shadow-sm"
             style={{
+              backgroundColor: accentVar
+                ? `color-mix(in srgb, ${accentVar} 14%, var(--bg-surface-active))`
+                : "var(--bg-surface-active)",
+              borderColor: accentVar
+                ? `color-mix(in srgb, ${accentVar} 34%, var(--border-default))`
+                : "var(--border-default)",
               boxShadow:
-                "inset 0 1px 0 var(--glass-specular), 0 2px 10px rgba(0, 0, 0, 0.14)",
+                "inset 0 1px 0 var(--glass-specular), 0 4px 12px rgba(4, 9, 22, 0.24)",
             }}
           />
         )}
@@ -62,7 +68,10 @@ export function NavItem({
             transition={SPRING_STANDARD}
             aria-hidden="true"
             className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full"
-            style={{ backgroundColor: indicatorColor }}
+            style={{
+              backgroundColor: indicatorColor,
+              boxShadow: `0 0 10px ${indicatorColor}`,
+            }}
           />
         )}
         <Icon

@@ -99,12 +99,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
                     : Info;
             const colorClass =
               n.tone === "success"
-                ? "border-success/40 bg-surface text-success"
+                ? "border-success/40 text-success [box-shadow:inset_0_1px_0_var(--glass-specular),0_12px_32px_rgba(4,9,22,0.42),0_0_0_1px_var(--success-soft)]"
                 : n.tone === "error"
-                  ? "border-danger/40 bg-surface text-danger"
+                  ? "border-danger/40 text-danger [box-shadow:inset_0_1px_0_var(--glass-specular),0_12px_32px_rgba(4,9,22,0.42),0_0_0_1px_var(--danger-soft)]"
                   : n.tone === "warning"
-                    ? "border-warning/40 bg-surface text-warning"
-                    : "border-accent/40 bg-surface text-accent";
+                    ? "border-warning/40 text-warning [box-shadow:inset_0_1px_0_var(--glass-specular),0_12px_32px_rgba(4,9,22,0.42),0_0_0_1px_var(--warning-soft)]"
+                    : "border-info/40 text-info [box-shadow:inset_0_1px_0_var(--glass-specular),0_12px_32px_rgba(4,9,22,0.42),0_0_0_1px_var(--info-soft)]";
             return (
               <motion.div
                 key={n.id}

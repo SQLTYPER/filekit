@@ -10,13 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-accent text-accent-contrast hover:bg-accent-hover shadow-sm [box-shadow:inset_0_1px_0_rgba(255,255,255,0.28),0_2px_8px_rgba(37,99,235,0.26)]",
+          "text-white [background-image:var(--primary-gradient)] hover:brightness-110 [box-shadow:inset_0_1px_0_rgba(255,255,255,0.3),0_4px_14px_rgba(84,139,255,0.32)]",
         secondary:
-          "border border-border-default bg-surface/90 text-text-primary hover:bg-surface-hover hover:border-border-strong [box-shadow:var(--shadow-sm)]",
-        ghost: "text-text-secondary hover:bg-surface-hover hover:text-text-primary",
+          "border border-border-default bg-surface/92 text-text-primary hover:bg-surface-hover hover:border-border-strong [box-shadow:var(--shadow-sm)]",
+        ghost: "text-text-secondary hover:bg-surface-hover/80 hover:text-text-primary",
         subtle: "bg-accent-soft text-accent border border-accent-border hover:bg-accent/20",
         danger:
-          "border border-danger/30 bg-danger-soft text-danger hover:bg-danger/20",
+          "border border-danger/35 bg-danger-soft text-danger hover:bg-danger/20",
       },
       size: {
         sm: "h-8 px-3 text-xs",

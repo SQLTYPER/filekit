@@ -41,9 +41,9 @@ export function Switch({
         disabled={disabled}
         onClick={() => onCheckedChange(!checked)}
         className={cn(
-          "relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+          "relative mt-0.5 inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           checked
-            ? "border-accent bg-accent"
+            ? "border-accent/80 bg-accent [box-shadow:0_0_12px_var(--accent-soft)]"
             : "border-border-strong bg-inset hover:bg-surface-hover"
         )}
       >

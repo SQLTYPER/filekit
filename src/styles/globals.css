@@ -32,6 +32,8 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -131,12 +133,60 @@
   contain: layout style;
 }
 
-/* Subtle ambient spatial backdrop for Liquid Glass refraction */
+/* Subtle ambient spatial backdrop for Liquid Glass refraction (static GPU-friendly gradients) */
 .fk-ambient-canvas {
   background-color: var(--bg-app);
   background-image:
-    radial-gradient(60% 50% at 14% 8%, var(--ambient-blue), transparent 70%),
-    radial-gradient(50% 45% at 88% 12%, var(--ambient-violet), transparent 68%);
+    radial-gradient(58% 48% at 10% 4%, var(--ambient-blue), transparent 68%),
+    radial-gradient(52% 44% at 92% 8%, var(--ambient-violet), transparent 66%),
+    radial-gradient(46% 38% at 52% 100%, var(--ambient-cyan), transparent 72%);
+}
+
+/* Expressive hero surface with restrained blue/violet corner depth */
+.fk-hero-surface {
+  background-color: var(--bg-surface);
+  background-image:
+    radial-gradient(85% 110% at 0% 0%, var(--ambient-blue), transparent 58%),
+    radial-gradient(70% 100% at 100% 100%, var(--ambient-violet), transparent 60%);
+  box-shadow: var(--shadow-md);
+}
+
+/* Module card soft colour diffusion on hover/focus without continuous glow animations */
+.fk-module-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.fk-module-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    90% 80% at 0% 0%,
+    var(--card-soft, var(--accent-soft)),
+    transparent 62%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.fk-module-card:hover,
+.fk-module-card:focus-visible {
+  border-color: var(--card-border, var(--accent-border));
+  box-shadow:
+    0 12px 28px rgba(4, 9, 22, 0.34),
+    0 0 0 1px var(--card-soft, var(--accent-soft)),
+    inset 0 1px 0 var(--glass-specular);
+}
+
+.fk-module-card:hover::before,
+.fk-module-card:focus-visible::before {
+  opacity: 1;
 }
 
 /* Atomic button ripple (GPU transform + opacity only) */
