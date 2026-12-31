@@ -56,7 +56,7 @@ export function ToolkitPlaceholder({
               <h2 className="text-base font-semibold text-text-primary">{spec.tagline}</h2>
               <p className="mt-1 text-xs leading-relaxed text-text-secondary">
                 This toolkit module is reserved in FileKit&apos;s architecture. Processing engines
-                are intentionally not active in v0.9.0 so no simulated results are shown.
+                are intentionally not active in v1.0.0 so no simulated results are shown.
               </p>
             </div>
           </div>

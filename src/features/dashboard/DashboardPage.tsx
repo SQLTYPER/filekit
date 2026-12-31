@@ -179,7 +179,7 @@ export function DashboardPage() {
                 Welcome to FileKit
               </h1>
               <Badge variant="neutral" className="font-mono text-[11px]">
-                v0.9.0 · Local Engine
+                v1.0.0 · Local Engine
               </Badge>
             </div>
             <p className="mt-1 max-w-2xl text-sm text-text-secondary">

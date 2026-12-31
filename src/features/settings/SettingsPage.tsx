@@ -673,7 +673,7 @@ export function SettingsPage() {
             <div className="rounded-lg border border-border-subtle bg-inset/60 p-3">
               <dt className="text-text-muted">Version</dt>
               <dd className="mt-1 font-mono font-medium text-text-primary">
-                v{appInfo?.version ?? "0.9.0"}
+                v{appInfo?.version ?? "1.0.0"}
               </dd>
             </div>
             <div className="rounded-lg border border-border-subtle bg-inset/60 p-3">

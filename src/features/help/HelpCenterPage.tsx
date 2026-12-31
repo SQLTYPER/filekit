@@ -443,9 +443,9 @@ export function HelpCenterPage() {
             </section>
           )}
 
-          {/* Accurate v0.9.0 note about Advanced Toolkit */}
+          {/* Accurate v1.0.0 note about Advanced Toolkit */}
           <p className="rounded-xl border border-border-subtle bg-inset/40 px-4 py-2.5 text-[11px] text-text-muted">
-            Note: Nine of FileKit&apos;s ten toolkits are fully active in v0.9.0. The <strong className="text-text-secondary">Advanced Toolkit</strong> (hex/binary diff) is still planned and intentionally omitted from task tutorials.
+            Note: Nine of FileKit&apos;s ten toolkits are fully active in v1.0.0. The <strong className="text-text-secondary">Advanced Toolkit</strong> (hex/binary diff) is still planned and intentionally omitted from task tutorials.
           </p>
         </div>
       )}

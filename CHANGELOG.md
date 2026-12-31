@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0] — 2026-12-31
+### Added
+- **UX Phase A–F**: Global drag-and-drop overlay, recommended presets, output destination selector, restart-safe interrupted job recovery, reusable `useUndoRedo`, `BeforeAfterComparison`, Repeat Actions strip, centralized 13-category `friendlyError` translator, `ConfirmDialog`, `ErrorCallout`, offline Help Centre (`F1`), single-source shortcut registry (`Ctrl+K`, `Ctrl+O`, `Ctrl+,`, `F1`, `Ctrl+Z`, `Ctrl+Shift+Z`, `Esc`), 6-step onboarding tour, 6 interactive walkthroughs, dismissible `SmartTip`s, Power User mode, 7 custom accent colour swatches, Comfortable/Compact density, Dashboard customization & module reordering, Workflow Presets manager (`filekit-presets.json`), enhanced Command Palette (match highlight, recent commands, focus restore), `ContextualToolbar`, right-click `ContextMenu`, `VisualPresetCards`, and `useMultiSelect`.
+- **UI Foundation & Identity**: Fixed 50 undefined CSS variable references in Document Toolkit, fixed keyboard `:focus-visible` outlines, added `Input`/`Select`/`Textarea`/`WorkspaceLayout`/`SegmentedTabs`/`FileQueueItem`/`CollapsibleSection`, unified 7 colour-coded module identities (Graphite Midnight `#11151E` / `#171E29` / `#202938`, Coral PDF, Blue Image, Amber Archive, Violet Document, Emerald Developer, Rose Pink Media, Cyan OCR), custom `MediaWavePlayIcon`, collapsible icon-rail Sidebar, and module-tinted `PageHeader` banners.
+- **Performance Engineering (P1 & P2)**: Bounded 4-entry `HayroPdf` LRU cache, concurrency-limited (`max 3`) PDF thumbnail worker queue with batched flushes, `JobsContext` split isolating progress-tick re-renders, `opt-level = 3` Rust release profile, zero-clone image preview borrows, duplicate finder 64 KiB head/tail pre-hash, lock-free `BufWriter` history saves, lazy-loaded overlays (`CommandPalette`, `ProcessingQueueDrawer`, `PresetManagerModal`, `OnboardingModal`, `WalkthroughOverlay`), and compositor-only hover glow fades.
+- **Release Prep**: Version synchronized to `1.0.0`, added root `PRIVACY.md`, refreshed `README.md` and `RELEASE_NOTES.md`.
+
 ## [0.9.0] — 2026-12-31
 ### Added
 - **Phase 0 & 1**: Tauri 2 + React 19 + Rust foundation, least-privilege ACL, strict CSP, magic-byte file detection, unified `ProcessingRegistry`, isolated temp storage, Command Palette (`Ctrl+K`).
@@ -11,4 +18,4 @@
 - **Phase 7 — Audio & Video Toolkit**: Zero-shell local FFmpeg/FFprobe engine, video/audio convert & compress, trim/rotate/flip/crop/speed/merge/split, frame PNG snapshot, palette GIF, subtitles (SRT/ASS/VTT/mux/strip), audio effects & tags, custom binary paths in Settings.
 - **Phase 8 — OCR & Extraction Toolkit**: PDF scanned-page detection, optional local Tesseract OCR w/ preprocessing & TSV confidence, unified document/structured-data extraction, safe ZIP text entry preview (256 KiB cap), unified metadata extractor w/ privacy alerts.
 - **Phase 9 — Integration & UI Refinement**: Global Processing Queue Drawer, Global Notification Toasts bridged to job events, enhanced `Ctrl+K`, activated File Inspector.
-- **Phase 10 — Release Engineering**: Version synchronized at `0.9.0`, NSIS + MSI Windows bundler config, security/audit docs, repeatable validation script.
+- **Phase 10 — Release Engineering**: NSIS + MSI Windows bundler config, security/audit docs, repeatable validation script.

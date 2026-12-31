@@ -2,37 +2,50 @@
 
 **Every file. Every tool. One place.**
 
-FileKit is a privacy-first Windows desktop file utility built with **Tauri 2**, **React**, **TypeScript**, **Tailwind CSS**, and **Rust**.
+FileKit is a privacy-first Windows desktop file workstation built with **Tauri 2**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Rust**.
 
-> **Your files stay on your device.**
-> No mandatory accounts, no cloud storage, no online file conversion, no analytics, and no telemetry.
+> **Your files stay on your device.**  
+> No accounts, no cloud storage, no online file conversion, no analytics, and no telemetry.
+
+---
+
+## Release Status — v1.0.0
+
+FileKit **v1.0.0** ships **7 core colour-coded modules** plus **File Management** and **File Inspector** (9 active local toolkits total), wrapped in a Graphite Midnight & selective Liquid Glass interface with Beginner / Advanced / Power User modes, offline Help Centre, Workflow Presets, Contextual Toolbars, and a global Processing Queue.
+
+### Core Toolkits
+| Module | Description | Accent |
+| --- | --- | --- |
+| **PDF Toolkit** | Merge, split, compress, organize, edit, protect, unlock, repair, compare, render thumbnails, and convert PDF documents. | Coral Red (`#FF777F`) |
+| **Image Toolkit** | Batch convert (`PNG`, `JPG`, `WebP`, `BMP`, `TIFF`, `GIF`, `ICO`), compress with target KB, resize, crop/edit, watermark, strip EXIF/GPS, compare, GIF frames, ICO, and contact sheets. | Electric Blue (`#62A5FF`) |
+| **Archive Toolkit** | Zip-slip/symlink/bomb-guarded inspect, test, extract, create (`ZIP` AES-256, `TAR`, `TAR.GZ`, `TAR.BZ2`, `TAR.XZ`), and safe ZIP modification. | Amber (`#F5B94F`) |
+| **Document Toolkit** | Convert DOCX/PPTX/ODT/EPUB/RTF/MD/HTML/TXT/XLSX/CSV/TSV, DOCX find-replace/metadata/tables, CSV cleaning, encoding conversion, and sandboxed Markdown preview. | Soft Violet (`#BB91FF`) |
+| **Developer Toolkit** | Offline JSON Formatter & Validator (line/col errors), Base64 (text + 4 MiB file↔b64), URL encode/decode & query inspector, SHA-256/SHA-512 hashing, CSPRNG UUID v4, and local SVG/PNG QR Code generator. | Emerald (`#5BDBA4`) |
+| **Audio & Video** | Zero-shell integration with user-installed local **FFmpeg / FFprobe** for video/audio conversion, compression presets, trimming, GIFs, subtitles, and metadata. | Rose Pink (`#F18BC9`) |
+| **OCR & Extraction** | PDF scanned-page detection, document/structured-data extraction, safe ZIP text entry preview, unified metadata report, and optional local **Tesseract OCR**. | Cyan (`#55D6DC`) |
+
+Additional utilities: **File Management** (batch rename + undo, organizer, SHA-256 duplicate finder, split/join, hashes, folder analysis) and **File Inspector** (magic-byte signature verification, mismatch alerts, SHA-256, privacy metadata alerts, JSON export).
+
+### Key Features
+- **Smart Dashboard** with Toolkits above the fold, customizable section visibility & card order, pinnable Quick Actions, Recent Files, and Repeat Actions.
+- **Universal Command Palette (`Ctrl+K`)** with match highlighting, categories, recent commands, focus restoration, and quick settings switches.
+- **Interactive Workspaces**: Contextual selection toolbars, right-click context menus, drag-and-drop reordering with drop indicators, `Shift`-range multi-select, visual preset cards, and real PDF Undo/Redo (`Ctrl+Z` / `Ctrl+Shift+Z`).
+- **Offline Help Centre (`F1`)**, 6-step onboarding tour, 6 guided walkthroughs, dismissible `SmartTip`s, friendly error translator, and safe confirmation dialogs.
+- **Personal Workspace**: Beginner / Advanced / Power User modes, 7 custom accent colour swatches, Comfortable / Compact density, and custom Workflow Presets.
 
 ---
 
 ## Screenshots
 
-_Screenshots will be added once the initial Windows desktop binary is captured and subsequent visual milestones (including the Liquid Glass pass) land._
+_Desktop screenshots are pending capture from a machine running Chrome remote debugging or interactive Windows desktop capture. Launch locally with `npm run tauri:dev` to view the live UI._
 
 ---
 
-## Current Status — v0.9.0 (Release Candidate)
+## System Requirements
 
-FileKit now ships working, local-first native Rust engines across **9 active toolkits**, integrated with a global Processing Queue drawer, real-time notifications, enhanced `Ctrl+K` Command Palette, and local-only settings.
-
-### Implemented Toolkits
-- **PDF Toolkit** — Inspect, live thumbnails (`hayro`), merge/split/extract/delete/reorder/rotate/duplicate, PDF↔images, text extraction, optimize/compress, metadata/watermarks/page numbers/headers/annotations, AES-256 protect/unlock, repair, compare, signature inspection.
-- **Image Toolkit** — Batch convert (`PNG`, `JPG`, `WebP`, `BMP`, `TIFF`, `GIF`, `ICO`), compression with target KB, resize, crop/edit/tonal/borders with preview, text & image watermarks, EXIF/GPS inspection & lossless strip, pixel compare heatmap, GIF frame extraction, multi-res ICO, contact sheets.
-- **Archive Toolkit** — Zip-slip/symlink/bomb-guarded inspect, integrity check, extract, create (`ZIP` AES-256, `TAR`, `TAR.GZ`, `TAR.BZ2`, `TAR.XZ`), and safe copy-on-write ZIP modification.
-- **File Management** — Batch rename (+ regex, collisions, undo), dry-run organizer, streaming SHA-256 duplicate finder, manifest-verified split/join, hashes, copy/move/confirmed delete, folder analysis.
-- **Document Toolkit** — Batch converter, DOCX inspect/find-replace/metadata/tables→CSV/TXT/media, PPTX inspect/notes/media, ODT/EPUB/RTF text, XLSX/XLS/ODS inspect w/ formulas & CSV↔XLSX, CSV preview/clean/filter/sort/merge/split, text editor/encoding, sandboxed Markdown preview w/ lint warnings.
-- **Developer Utilities** — Offline JSON Formatter & Validator (line/col errors), Base64 (text + 4 MiB file↔b64), URL encode/decode & query inspector, SHA-256/SHA-512 hashing & verify, CSPRNG UUID v4 generator, local SVG/PNG QR Code generator.
-- **Audio & Video Toolkit** — Zero-shell integration with user-installed local **FFmpeg / FFprobe** (`mp4`/`mkv`/`mov`/`avi`/`webm`/`gif`/`mpeg`/`ts`/`3gp`, `mp3`/`wav`/`flac`/`aac`/`m4a`/`ogg`/`opus`/`wma`/`aiff`), editing, subtitles, tags, and compression presets.
-- **OCR & Extraction Toolkit** — Pure-Rust PDF scanned-page detection, document/structured extraction (`JSON`/`XML`/`YAML`/`CSV`/`HTML`/`MD`), safe ZIP text entry preview, plus optional local **Tesseract OCR** & **Whisper** configuration.
-- **File Inspector** — Magic-byte MIME detection, extension mismatch warnings, streaming SHA-256, EXIF/GPS, PDF/Office/FFprobe metadata, privacy alerts, JSON report export.
-
-### Planned / Optional
-- **Advanced Toolkit** (hex viewer, binary diff) remains planned.
-- Optional external engines (**FFmpeg**, **Tesseract OCR**, **LibreOffice**, **Whisper**) are never bundled or auto-downloaded; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+- **OS:** Windows 10 (1809+) or Windows 11 (x64)
+- **Runtime:** Microsoft Edge WebView2 (bundled via Tauri `embedBootstrapper` if missing)
+- **Optional Local Engines (never bundled or auto-downloaded):** FFmpeg / FFprobe (GPLv3 if using GPL builds), Tesseract OCR (Apache-2.0), LibreOffice (MPL-2.0), Whisper.
 
 ---
 
@@ -41,62 +54,51 @@ FileKit now ships working, local-first native Rust engines across **9 active too
 | Layer | Technology |
 | --- | --- |
 | Desktop Runtime | Tauri 2 |
-| Native Backend | Rust (2021 edition) |
+| Native Backend | Rust 2021 (`opt-level = 3`, `lto = true`, `strip = true`) |
 | Frontend | React 19, TypeScript 5.9, Vite 8 |
-| Styling | Tailwind CSS v4, CSS custom properties, `light-dark()`, shadcn/ui-style primitives |
-| Animation | Motion for React (`motion`) |
-| Icons | Lucide React |
-| Local Persistence | `@tauri-apps/plugin-store` (`filekit-settings.json`) |
-| Native Dialogs | `@tauri-apps/plugin-dialog` |
-| Unit Tests | Vitest (frontend), Cargo test (Rust) |
+| Styling | Tailwind CSS v4, Graphite Midnight CSS tokens, `light-dark()`, Forced Colors |
+| Animation | Motion for React (`reducedMotion="user"`) |
+| Icons | Lucide React + cohesive custom 24×24 stroke SVG (`MediaWavePlayIcon`) |
+| Persistence | `@tauri-apps/plugin-store` (`filekit-settings.json`, `filekit-presets.json`) |
+| Tests | Vitest (frontend), Cargo test (Rust) |
 
 ---
 
-## Installation & Setup
+## Developer Build & Verification
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for full Windows prerequisites (Node.js, Rustup, Visual Studio C++ Build Tools, WebView2).
-
-```bash
+```powershell
+# Install dependencies
 npm install
-```
 
-### Development Commands
-
-```bash
-# Run the frontend UI dev server (http://localhost:1420)
-npm run dev
-
-# Run the native Tauri Windows desktop application in dev mode
+# Run desktop app in development
 npm run tauri:dev
 
-# Type-check frontend TypeScript
+# Type check, frontend tests, and production bundle
 npm run typecheck
-
-# Run frontend unit tests
 npm test
-
-# Run Rust backend unit tests
-cargo test --manifest-path src-tauri/Cargo.toml
-```
-
-### Production Build Commands
-
-```bash
-# Build frontend production bundle (dist/)
 npm run build
 
-# Build the native Windows desktop app and installer bundle
+# Run Rust tests
+cargo test --manifest-path src-tauri/Cargo.toml
+
+# Build Windows release binary and installers (NSIS / MSI)
 npm run tauri:build
 ```
 
 ---
 
-## Privacy Philosophy
+## Known Limitations
 
-FileKit processes files locally and never uploads user content to external servers. Read the full privacy architecture, permissions, temporary file rules, and limitations in [docs/PRIVACY.md](docs/PRIVACY.md).
+- **Advanced Toolkit** (hex viewer / binary diff) remains planned and is clearly badged as `Planned`.
+- **Optional engines** (FFmpeg, Tesseract, LibreOffice, Whisper) must be installed locally by the user.
+- **Installer bundling**: Tauri downloads NSIS/WiX tooling from GitHub releases if not pre-installed locally.
+- **Code signing**: Local unsigned builds trigger Windows SmartScreen warnings until signed with an Authenticode certificate.
 
 ---
 
-## Roadmap
+## Privacy, Security & License
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for planned phases covering PDF, Image, Archive, Developer, Document, and File Inspector toolkits.
+- Privacy policy: [PRIVACY.md](PRIVACY.md) and [docs/PRIVACY.md](docs/PRIVACY.md)
+- Security policy: [SECURITY.md](SECURITY.md)
+- Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- **License:** _Pending repository owner selection (`MIT`, `Apache-2.0`, or `GPLv3`). No `LICENSE` file has been added automatically._

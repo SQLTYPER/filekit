@@ -20,7 +20,7 @@ export interface ModuleIdentity {
 /**
  * Single centralized source of truth for FileKit module identities,
  * shared by the Dashboard cards, Sidebar navigation, and Routes.
- * Descriptions reflect strictly implemented v0.9.0 capabilities.
+ * Descriptions reflect strictly implemented v1.0.0 capabilities.
  */
 export const MODULE_IDENTITIES: readonly ModuleIdentity[] = [
   {

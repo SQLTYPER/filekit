@@ -101,7 +101,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
 
 /**
  * 100% offline help articles verified against FileKit's real implemented toolkits.
- * Note: Advanced Toolkit is still a planned placeholder in v0.9.0 and is intentionally
+ * Note: Advanced Toolkit is still a planned placeholder in v1.0.0 and is intentionally
  * not presented as an active workflow.
  */
 export const HELP_ARTICLES: readonly HelpArticle[] = [
@@ -206,7 +206,7 @@ export const HELP_ARTICLES: readonly HelpArticle[] = [
     advancedNote: "PDF rendering uses pure-Rust hayro / hayro-syntax; document manipulation uses lopdf with atomic temporary output writes.",
     mistakes: [
       "For custom split ranges, use syntax like `1-2; 3-5` matching the total page count.",
-      "Advanced Toolkit is still planned in v0.9.0; all PDF editing lives inside PDF Toolkit.",
+      "Advanced Toolkit is still planned in v1.0.0; all PDF editing lives inside PDF Toolkit.",
     ],
     openRoute: "pdf",
     openLabel: "Open PDF Toolkit",

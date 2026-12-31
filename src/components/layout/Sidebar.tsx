@@ -124,7 +124,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   FileKit
                 </span>
                 <span className="rounded border border-border-default bg-surface/80 px-1 py-0 text-[10px] font-medium text-text-muted">
-                  v0.9
+                  v1.0
                 </span>
               </div>
               <p className="truncate text-[11px] text-text-muted">Local file workspace</p>
