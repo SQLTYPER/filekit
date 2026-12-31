@@ -17,10 +17,15 @@ import {
   Tag,
   X,
 } from "lucide-react";
+import { ContextMenu, type ContextMenuState } from "@/components/common/ContextMenu";
+import { ContextualToolbar } from "@/components/common/ContextualToolbar";
 import { PageHeader } from "@/components/common/PageHeader";
+import { VisualPresetCards } from "@/components/common/VisualPresetCards";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { IMAGE_QUALITY_PRESETS, IMAGE_RESIZE_PRESETS } from "@/data/presets";
+import { useMultiSelect } from "@/hooks/useMultiSelect";
 import { openOutputDirectoryPicker, revealInExplorer } from "@/services/fileService";
 import {
   imgAddBorder,
@@ -96,6 +101,10 @@ export function ImageToolkitPage() {
   const [tab, setTab] = useState<ImgTab>("convert");
   const [imagePaths, setImagePaths] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [dropIdx, setDropIdx] = useState<number | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const queueSelect = useMultiSelect(imagePaths);
   const [activeInfo, setActiveInfo] = useState<ImageInfo | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -329,56 +338,183 @@ export function ImageToolkitPage() {
         </div>
       )}
 
-      {/* Selected image queue */}
+      {/* Selected image queue (multi-select, drag-to-reorder, right-click menu & contextual toolbar) */}
       {imagePaths.length > 0 && (
-        <Card>
-          <CardContent className="flex flex-wrap items-center gap-2 p-3">
-            {imagePaths.map((p, idx) => {
-              const name = p.split(/[\\/]/).pop() ?? p;
-              const selected = idx === activeIndex;
-              return (
-                <div
-                  key={p}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors",
-                    selected
-                      ? "border-accent bg-accent-soft text-text-primary"
-                      : "border-border-default bg-inset text-text-secondary hover:border-border-strong"
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    className="max-w-[180px] truncate font-medium"
-                  >
-                    {name}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${name}`}
-                    onClick={() => {
-                      setImagePaths((prev) => prev.filter((_, i) => i !== idx));
-                      setActiveIndex(0);
+        <div className="space-y-2.5">
+          <ContextualToolbar
+            count={queueSelect.selectedCount}
+            noun="image"
+            ariaLabel="Selected image actions"
+            onClear={queueSelect.clear}
+            actions={[
+              {
+                id: "img-tb-convert",
+                label: "Convert",
+                icon: RefreshCw,
+                onClick: () => setTab("convert"),
+              },
+              {
+                id: "img-tb-compress",
+                label: "Compress",
+                icon: Gauge,
+                onClick: () => setTab("compress"),
+              },
+              {
+                id: "img-tb-resize",
+                label: "Resize",
+                icon: Maximize2,
+                onClick: () => setTab("resize"),
+              },
+              ...(queueSelect.selectedCount === 1
+                ? [
+                    {
+                      id: "img-tb-edit",
+                      label: "Edit",
+                      icon: SlidersHorizontal,
+                      onClick: () => setTab("edit"),
+                    },
+                    {
+                      id: "img-tb-meta",
+                      label: "Metadata",
+                      icon: Tag,
+                      onClick: () => setTab("metadata"),
+                    },
+                  ]
+                : []),
+              {
+                id: "img-tb-remove",
+                label: "Remove",
+                icon: X,
+                variant: "danger",
+                onClick: () => {
+                  setImagePaths((prev) => prev.filter((p) => !queueSelect.selected.has(p)));
+                  queueSelect.clear();
+                  setActiveIndex(0);
+                },
+              },
+            ]}
+          />
+          <Card>
+            <CardContent className="flex flex-wrap items-center gap-2 p-3">
+              {imagePaths.map((p, idx) => {
+                const name = p.split(/[\\/]/).pop() ?? p;
+                const isActive = idx === activeIndex;
+                const isMulti = queueSelect.isSelected(p);
+                const isDropTarget = dropIdx === idx && dragIdx !== null && dragIdx !== idx;
+                return (
+                  <div
+                    key={p}
+                    draggable
+                    onDragStart={() => setDragIdx(idx)}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      if (dropIdx !== idx) setDropIdx(idx);
                     }}
-                    className="text-text-muted hover:text-danger"
+                    onDragLeave={() => {
+                      if (dropIdx === idx) setDropIdx(null);
+                    }}
+                    onDrop={() => {
+                      if (dragIdx !== null && dragIdx !== idx) {
+                        setImagePaths((prev) => {
+                          const next = [...prev];
+                          const [moved] = next.splice(dragIdx, 1);
+                          next.splice(idx, 0, moved);
+                          return next;
+                        });
+                        setActiveIndex(idx);
+                      }
+                      setDragIdx(null);
+                      setDropIdx(null);
+                    }}
+                    onDragEnd={() => {
+                      setDragIdx(null);
+                      setDropIdx(null);
+                    }}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setActiveIndex(idx);
+                      setContextMenu({
+                        x: e.clientX,
+                        y: e.clientY,
+                        items: [
+                          { id: "ctx-convert", label: "Convert image", icon: RefreshCw, onSelect: () => setTab("convert") },
+                          { id: "ctx-compress", label: "Compress image", icon: Gauge, onSelect: () => setTab("compress") },
+                          { id: "ctx-resize", label: "Resize image", icon: Maximize2, onSelect: () => setTab("resize") },
+                          { id: "ctx-edit", label: "Edit / Crop", icon: SlidersHorizontal, onSelect: () => setTab("edit") },
+                          { id: "ctx-meta", label: "Inspect Metadata", icon: Tag, onSelect: () => setTab("metadata") },
+                          {
+                            id: "ctx-remove",
+                            label: "Remove from queue",
+                            icon: X,
+                            danger: true,
+                            onSelect: () => {
+                              setImagePaths((prev) => prev.filter((_, i) => i !== idx));
+                              setActiveIndex(0);
+                            },
+                          },
+                        ],
+                      });
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-all",
+                      isMulti || isActive
+                        ? "border-accent bg-accent-soft text-text-primary"
+                        : "border-border-default bg-inset text-text-secondary hover:border-border-strong",
+                      dragIdx === idx && "opacity-55",
+                      isDropTarget && "border-l-4 border-l-accent"
+                    )}
                   >
-                    <X className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                </div>
-              );
-            })}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setImagePaths([]);
-                setActiveIndex(0);
-              }}
-            >
-              Clear all
-            </Button>
-          </CardContent>
-        </Card>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        setActiveIndex(idx);
+                        queueSelect.handleClick(p, {
+                          shiftKey: e.shiftKey,
+                          ctrlKey: e.ctrlKey,
+                          metaKey: e.metaKey,
+                        });
+                      }}
+                      className="max-w-[180px] truncate font-medium"
+                    >
+                      {name}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${name}`}
+                      onClick={() => {
+                        setImagePaths((prev) => prev.filter((_, i) => i !== idx));
+                        queueSelect.clear();
+                        setActiveIndex(0);
+                      }}
+                      className="text-text-muted hover:text-danger"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                );
+              })}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={queueSelect.selectAll}
+              >
+                Select all
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setImagePaths([]);
+                  queueSelect.clear();
+                  setActiveIndex(0);
+                }}
+              >
+                Clear all
+              </Button>
+            </CardContent>
+          </Card>
+          <ContextMenu menu={contextMenu} onClose={() => setContextMenu(null)} />
+        </div>
       )}
 
       {/* Status & Error */}
@@ -556,7 +692,24 @@ export function ImageToolkitPage() {
                   Optional target KB triggers binary-search quality tuning for lossy JPEG only. FileKit never reports a target as met unless actual output bytes satisfy it.
                 </p>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-4">
+                <VisualPresetCards
+                  ariaLabel="Image quality presets"
+                  value={
+                    quality >= 92 ? "best" : quality <= 72 ? "smaller" : "recommended"
+                  }
+                  onSelect={(presetId) => {
+                    const found = IMAGE_QUALITY_PRESETS.find((pr) => pr.id === presetId);
+                    if (found) setQuality(found.params.quality);
+                  }}
+                  items={IMAGE_QUALITY_PRESETS.map((pr) => ({
+                    id: pr.id,
+                    label: pr.label,
+                    description: pr.description,
+                    summary: `Quality ${pr.params.quality}%`,
+                    recommended: pr.recommended,
+                  }))}
+                />
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="mb-1 block text-[11px] text-text-muted">Target KB (optional)</label>
@@ -601,7 +754,34 @@ export function ImageToolkitPage() {
               <CardHeader>
                 <h2 className="text-sm font-semibold text-text-primary">Batch Resize</h2>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-4">
+                <VisualPresetCards
+                  ariaLabel="Resize presets"
+                  columns={4}
+                  value={
+                    resizeW === "1080" && resizeH === "1080"
+                      ? "social"
+                      : resizeW === "1600" && resizeH === "1200"
+                        ? "web"
+                        : resizeW === "1280" && resizeH === "960"
+                          ? "email"
+                          : "custom"
+                  }
+                  onSelect={(presetId) => {
+                    const found = IMAGE_RESIZE_PRESETS.find((pr) => pr.id === presetId);
+                    if (!found) return;
+                    setResizeByPercent(false);
+                    if (found.maxWidth !== null) setResizeW(String(found.maxWidth));
+                    if (found.maxHeight !== null) setResizeH(String(found.maxHeight));
+                  }}
+                  items={IMAGE_RESIZE_PRESETS.map((pr) => ({
+                    id: pr.id,
+                    label: pr.label,
+                    description: pr.description,
+                    summary:
+                      pr.maxWidth && pr.maxHeight ? `${pr.maxWidth}×${pr.maxHeight}` : "Exact px / %",
+                  }))}
+                />
                 <div className="flex flex-wrap gap-2">
                   {[
                     ["1920×1080", "1920", "1080"],

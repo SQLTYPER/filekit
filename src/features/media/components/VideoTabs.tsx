@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Film, FolderOpen, Image, Scissors, Subtitles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { VisualPresetCards } from "@/components/common/VisualPresetCards";
+import { MEDIA_PRESETS } from "@/data/presets";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
@@ -276,18 +278,23 @@ export function VideoConvertCompressTab({
           <p className="text-text-muted">
             Uses H.264/AAC into MP4. Compression ratio depends on source codec and motion; if an output is larger, FileKit reports it honestly.
           </p>
-          <div className="flex flex-wrap gap-2">
-            {(["high", "balanced", "small"] as const).map((p) => (
-              <Button
-                key={p}
-                size="sm"
-                variant={preset === p ? "primary" : "secondary"}
-                onClick={() => setPreset(p)}
-              >
-                {p === "high" ? "High quality (CRF 20)" : p === "balanced" ? "Balanced (CRF 24)" : "Small size (CRF 30)"}
-              </Button>
-            ))}
-          </div>
+          <VisualPresetCards
+            ariaLabel="Video compression presets"
+            value={
+              preset === "high" ? "best" : preset === "small" ? "smaller" : "recommended"
+            }
+            onSelect={(presetId) => {
+              const found = MEDIA_PRESETS.find((mp) => mp.id === presetId);
+              if (found) setPreset(found.params.preset);
+            }}
+            items={MEDIA_PRESETS.map((mp) => ({
+              id: mp.id,
+              label: mp.label,
+              description: mp.description,
+              summary: `CRF ${mp.params.crf} · ${mp.params.audioKbps} kbps AAC`,
+              recommended: mp.recommended,
+            }))}
+          />
           <Button size="sm" onClick={handleCompress} disabled={!native || busy || paths.length === 0 || !engine?.ffmpegFound}>
             Compress Selected ({preset})
           </Button>

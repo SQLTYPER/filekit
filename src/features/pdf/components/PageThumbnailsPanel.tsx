@@ -4,9 +4,14 @@ import {
   ArrowRight,
   Copy,
   Eye,
+  Redo2,
   RotateCw,
   Trash2,
+  Undo2,
 } from "lucide-react";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { ContextMenu, type ContextMenuState } from "@/components/common/ContextMenu";
+import { ContextualToolbar, type ContextualAction } from "@/components/common/ContextualToolbar";
 import { Button } from "@/components/ui/button";
 import { pdfRenderPage } from "@/services/pdfService";
 import type { PagePlanItem } from "@/types/pdf";
@@ -16,8 +21,14 @@ interface PageThumbnailsPanelProps {
   pdfPath: string;
   password?: string;
   items: PagePlanItem[];
-  onChange: (next: PagePlanItem[]) => void;
+  onChange: (next: PagePlanItem[], label?: string) => void;
   onPreviewPage: (pageNumber: number) => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  undoLabel?: string | null;
+  redoLabel?: string | null;
+  onUndo?: () => void;
+  onRedo?: () => void;
 }
 
 export function PageThumbnailsPanel({
@@ -26,9 +37,18 @@ export function PageThumbnailsPanel({
   items,
   onChange,
   onPreviewPage,
+  canUndo = false,
+  canRedo = false,
+  undoLabel = null,
+  redoLabel = null,
+  onUndo,
+  onRedo,
 }: PageThumbnailsPanelProps) {
   const [thumbs, setThumbs] = useState<Record<number, string>>({});
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const uniquePagesKey = Array.from(new Set(items.map((item) => item.sourcePage)))
     .sort((a, b) => a - b)
@@ -104,6 +124,9 @@ export function PageThumbnailsPanel({
     };
   }, [pdfPath, password, uniquePagesKey]);
 
+  const selectedItems = items.filter((it) => it.selected);
+  const selectedIds = new Set(selectedItems.map((it) => it.id));
+
   const toggleSelect = (id: string) => {
     onChange(
       items.map((item) => (item.id === id ? { ...item, selected: !item.selected } : item))
@@ -114,7 +137,19 @@ export function PageThumbnailsPanel({
     onChange(
       items.map((item) =>
         item.id === id ? { ...item, rotateDelta: (item.rotateDelta + 90) % 360 } : item
-      )
+      ),
+      "Rotate page +90°"
+    );
+  };
+
+  const rotateSelected = () => {
+    onChange(
+      items.map((item) =>
+        selectedIds.has(item.id)
+          ? { ...item, rotateDelta: (item.rotateDelta + 90) % 360 }
+          : item
+      ),
+      `Rotate ${selectedItems.length} page(s) +90°`
     );
   };
 
@@ -128,12 +163,37 @@ export function PageThumbnailsPanel({
     };
     const next = [...items];
     next.splice(index + 1, 0, copy);
-    onChange(next);
+    onChange(next, `Duplicate page #${index + 1}`);
+  };
+
+  const duplicateSelected = () => {
+    const next: PagePlanItem[] = [];
+    for (const item of items) {
+      next.push(item);
+      if (selectedIds.has(item.id)) {
+        next.push({
+          ...item,
+          id: `${item.sourcePage}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          selected: false,
+        });
+      }
+    }
+    onChange(next, `Duplicate ${selectedItems.length} page(s)`);
   };
 
   const deleteItem = (id: string) => {
     if (items.length <= 1) return;
-    onChange(items.filter((item) => item.id !== id));
+    onChange(
+      items.filter((item) => item.id !== id),
+      "Delete page"
+    );
+  };
+
+  const deleteSelected = () => {
+    const remaining = items.filter((item) => !selectedIds.has(item.id));
+    if (remaining.length === 0) return;
+    onChange(remaining, `Delete ${selectedItems.length} page(s)`);
+    setConfirmDeleteOpen(false);
   };
 
   const moveItem = (from: number, to: number) => {
@@ -141,17 +201,128 @@ export function PageThumbnailsPanel({
     const next = [...items];
     const [moved] = next.splice(from, 1);
     next.splice(to, 0, moved);
-    onChange(next);
+    onChange(next, `Move page #${from + 1} to #${to + 1}`);
+  };
+
+  const canDeleteSelected = selectedItems.length > 0 && selectedItems.length < items.length;
+
+  const contextualActions: ContextualAction[] = [
+    ...(selectedItems.length === 1
+      ? [
+          {
+            id: "preview",
+            label: "Preview",
+            icon: Eye,
+            onClick: () => onPreviewPage(selectedItems[0].sourcePage),
+          },
+        ]
+      : []),
+    {
+      id: "rotate",
+      label: selectedItems.length > 1 ? "Rotate all +90°" : "Rotate +90°",
+      icon: RotateCw,
+      onClick: rotateSelected,
+    },
+    {
+      id: "duplicate",
+      label: selectedItems.length > 1 ? "Duplicate all" : "Duplicate",
+      icon: Copy,
+      onClick: duplicateSelected,
+    },
+    {
+      id: "delete",
+      label: selectedItems.length > 1 ? "Delete selected" : "Delete",
+      icon: Trash2,
+      variant: "danger",
+      disabled: !canDeleteSelected,
+      onClick: () => {
+        if (selectedItems.length > 1) setConfirmDeleteOpen(true);
+        else if (selectedItems.length === 1) deleteItem(selectedItems[0].id);
+      },
+    },
+  ];
+
+  const openContextMenu = (e: React.MouseEvent, item: PagePlanItem, idx: number) => {
+    e.preventDefault();
+    setContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+      items: [
+        {
+          id: "ctx-preview",
+          label: `Preview page #${idx + 1}`,
+          icon: Eye,
+          onSelect: () => onPreviewPage(item.sourcePage),
+        },
+        {
+          id: "ctx-rotate",
+          label: "Rotate +90°",
+          icon: RotateCw,
+          onSelect: () => rotateItem(item.id),
+        },
+        {
+          id: "ctx-dup",
+          label: "Duplicate page",
+          icon: Copy,
+          onSelect: () => duplicateItem(idx),
+        },
+        {
+          id: "ctx-left",
+          label: "Move earlier",
+          icon: ArrowLeft,
+          disabled: idx === 0,
+          onSelect: () => moveItem(idx, idx - 1),
+        },
+        {
+          id: "ctx-right",
+          label: "Move later",
+          icon: ArrowRight,
+          disabled: idx === items.length - 1,
+          onSelect: () => moveItem(idx, idx + 1),
+        },
+        {
+          id: "ctx-del",
+          label: "Delete page",
+          icon: Trash2,
+          danger: true,
+          disabled: items.length <= 1,
+          onSelect: () => deleteItem(item.id),
+        },
+      ],
+    });
   };
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
         <span>
-          Drag cards or use arrow buttons to reorder pages. Click a card to select it for
-          extraction or targeted edits.
+          Drag or right-click cards to reorder and edit. Select pages for contextual actions.
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {onUndo && onRedo && (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!canUndo}
+                title={undoLabel ? `Undo: ${undoLabel} (Ctrl+Z)` : "Nothing to undo"}
+                onClick={onUndo}
+              >
+                <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Undo
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!canRedo}
+                title={redoLabel ? `Redo: ${redoLabel} (Ctrl+Shift+Z)` : "Nothing to redo"}
+                onClick={onRedo}
+              >
+                <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Redo
+              </Button>
+            </>
+          )}
           <Button
             variant="ghost"
             size="sm"
@@ -164,33 +335,55 @@ export function PageThumbnailsPanel({
             size="sm"
             onClick={() => onChange(items.map((it) => ({ ...it, selected: false })))}
           >
-            Clear selection
+            Clear
           </Button>
         </div>
       </div>
 
+      {/* Contextual Floating Action Toolbar */}
+      <ContextualToolbar
+        count={selectedItems.length}
+        noun="page"
+        actions={contextualActions}
+        ariaLabel="Selected PDF page actions"
+        onClear={() => onChange(items.map((it) => ({ ...it, selected: false })))}
+      />
+
       <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {items.map((item, idx) => {
           const thumb = thumbs[item.sourcePage];
+          const isDropTarget = dropTargetIndex === idx && dragIndex !== null && dragIndex !== idx;
           return (
             <div
               key={item.id}
               draggable
+              onContextMenu={(e) => openContextMenu(e, item, idx)}
               onDragStart={() => setDragIndex(idx)}
-              onDragOver={(event) => event.preventDefault()}
+              onDragOver={(event) => {
+                event.preventDefault();
+                if (dropTargetIndex !== idx) setDropTargetIndex(idx);
+              }}
+              onDragLeave={() => {
+                if (dropTargetIndex === idx) setDropTargetIndex(null);
+              }}
               onDrop={() => {
                 if (dragIndex !== null) {
                   moveItem(dragIndex, idx);
-                  setDragIndex(null);
                 }
+                setDragIndex(null);
+                setDropTargetIndex(null);
               }}
-              onDragEnd={() => setDragIndex(null)}
+              onDragEnd={() => {
+                setDragIndex(null);
+                setDropTargetIndex(null);
+              }}
               className={cn(
-                "group flex flex-col overflow-hidden rounded-xl border bg-surface transition-all duration-150",
+                "group relative flex flex-col overflow-hidden rounded-xl border bg-surface transition-all duration-150",
                 item.selected
                   ? "border-accent ring-1 ring-accent/40"
                   : "border-border-default hover:border-border-strong",
-                dragIndex === idx && "opacity-60"
+                dragIndex === idx && "scale-[0.98] opacity-55",
+                isDropTarget && "border-l-4 border-l-accent"
               )}
             >
               <button
@@ -257,7 +450,7 @@ export function PageThumbnailsPanel({
                     type="button"
                     aria-label="Rotate page 90 degrees"
                     onClick={() => rotateItem(item.id)}
-                    className="rounded p-1 text-text-muted hover:bg-surface-hover hover:text-accent"
+                    className="rounded p-1 text-text-muted hover:bg-surface-hover hover:text-text-primary"
                   >
                     <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -271,10 +464,10 @@ export function PageThumbnailsPanel({
                   </button>
                   <button
                     type="button"
-                    aria-label="Delete page from output"
+                    aria-label="Delete page"
                     disabled={items.length <= 1}
                     onClick={() => deleteItem(item.id)}
-                    className="rounded p-1 text-text-muted hover:bg-surface-hover hover:text-danger disabled:opacity-30"
+                    className="rounded p-1 text-text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-30"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -284,6 +477,20 @@ export function PageThumbnailsPanel({
           );
         })}
       </div>
+
+      <ContextMenu menu={contextMenu} onClose={() => setContextMenu(null)} />
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title={`Remove ${selectedItems.length} pages from the working plan?`}
+        description="This removes the selected pages from the current export plan only."
+        consequence="Your original PDF file on disk will NOT be modified. You can also press Ctrl+Z to undo."
+        confirmLabel="Remove pages"
+        cancelLabel="Keep pages"
+        destructive
+        onCancel={() => setConfirmDeleteOpen(false)}
+        onConfirm={deleteSelected}
+      />
     </div>
   );
 }

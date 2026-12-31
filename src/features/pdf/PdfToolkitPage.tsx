@@ -45,6 +45,7 @@ import {
   pickImageFiles,
   pickPdfFiles,
 } from "@/services/pdfService";
+import { useUndoRedo } from "@/hooks/useUndoRedo";
 import { useAppState } from "@/stores/appStore";
 import { useSettings } from "@/stores/settingsStore";
 import type {
@@ -91,7 +92,13 @@ export function PdfToolkitPage() {
   const [pdfInfo, setPdfInfo] = useState<PdfInfo | null>(null);
   const [passwordInput, setPasswordInput] = useState("");
   const [activePassword, setActivePassword] = useState<string | undefined>(undefined);
-  const [pagePlan, setPagePlan] = useState<PagePlanItem[]>([]);
+  const pagePlanHistory = useUndoRedo<PagePlanItem[]>([], {
+    bindKeyboard: tab === "organize",
+  });
+  const pagePlan = pagePlanHistory.current;
+  const setPagePlan = (next: PagePlanItem[], label?: string) => {
+    pagePlanHistory.push(next, label ?? "Update page selection");
+  };
   const [previewPage, setPreviewPage] = useState<number | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -194,7 +201,7 @@ export function PdfToolkitPage() {
   const applyLoadedPdf = (info: PdfInfo, pwd?: string) => {
     setPdfInfo(info);
     setActivePassword(pwd);
-    setPagePlan(
+    pagePlanHistory.reset(
       info.pages.map((p) => ({
         id: `p-${p.pageNumber}`,
         sourcePage: p.pageNumber,
@@ -528,6 +535,12 @@ export function PdfToolkitPage() {
                   items={pagePlan}
                   onChange={setPagePlan}
                   onPreviewPage={setPreviewPage}
+                  canUndo={pagePlanHistory.canUndo}
+                  canRedo={pagePlanHistory.canRedo}
+                  undoLabel={pagePlanHistory.undoLabel}
+                  redoLabel={pagePlanHistory.redoLabel}
+                  onUndo={pagePlanHistory.undo}
+                  onRedo={pagePlanHistory.redo}
                 />
               </CardContent>
             </Card>
